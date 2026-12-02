@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.devnet.solana.com https://pm-amm-devnet.vercel.app; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<title>Rug Odds</title><meta name="description" content="Prediction markets on whether a new Solana token falls 90%, priced from measured base rates and settled by a stated rule.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5d5b55;--line:#e2dfd6;--panel:#f2f0ea;--panel2:#ebe8df;--good:#1f6b3a;--bad:#a12b1f;--warn:#8a5a00;--link:#1b4f8a;--s1:#257de0;--s2:#f47230;--s3:#00b894;--accent:#5b3fd1}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--fg:#ecebe6;--muted:#a6a39b;--line:#34332f;--panel:#1f1e1c;--panel2:#272623;--good:#6fc58f;--bad:#f08a7e;--warn:#e0b25c;--link:#8fb8ea;--s1:#338ced;--s2:#e76624;--s3:#00a888;--accent:#a493f2}}
+:root[data-theme="dark"]{--bg:#151514;--fg:#ecebe6;--muted:#a6a39b;--line:#34332f;--panel:#1f1e1c;--panel2:#272623;--good:#6fc58f;--bad:#f08a7e;--warn:#e0b25c;--link:#8fb8ea;--s1:#338ced;--s2:#e76624;--s3:#00a888;--accent:#a493f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+a{color:var(--link)}h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.8em;border-top:1px solid var(--line)}h3{font-size:1rem;margin:1.2em 0 .3em}
+p{margin:.45em 0}.muted,small{color:var(--muted)}code{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.hero{padding:8px 0 4px}.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.hero h1{font-size:2.3rem;line-height:1.1;margin:.15em 0 .25em;letter-spacing:-.01em}.hero h1 span{color:var(--accent)}
+.lede{font-size:1.08rem;max-width:44em}.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted);margin-right:6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:1.2em 0}
+.tile{background:var(--panel);border-radius:12px;padding:12px 14px}.tile .n{font-size:1.8rem;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}.tile .l{font-size:.82rem;color:var(--muted)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:1em 0}
+.how div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.how b{display:block;margin-bottom:.2em}.how .step{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:.06em}
+.card{background:var(--panel);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.card h3{margin:0;font-size:1.05rem}.badge{font-size:.78rem;font-weight:650;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.b-open{color:var(--link)}.b-wait{color:var(--warn)}.b-yes{color:var(--bad)}.b-no{color:var(--good)}.b-closed{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 14px;margin:.7em 0 .4em}
+.facts div{min-width:0}.facts .k{font-size:.75rem;color:var(--muted)}.facts .v{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:.6em 0}
+.chart{background:var(--bg);border-radius:10px;padding:8px 10px}.chart .t{font-size:.78rem;color:var(--muted);margin-bottom:2px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font:11px system-ui,sans-serif}svg .grid{stroke:var(--line);stroke-width:1}
+svg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .lim{stroke:var(--bad);stroke-width:1;stroke-dasharray:3 3}svg .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+svg .dot{stroke:var(--bg);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover+.tip,svg g.pt:hover .tip{opacity:1}svg .tip{opacity:0;pointer-events:none}
+details{margin:.4em 0}summary{cursor:pointer;color:var(--link);font-size:.9rem}pre{background:var(--bg);padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:.3em 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.9rem;min-width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{font-weight:600;font-size:.8rem;color:var(--muted)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.bar{height:10px;border-radius:5px;background:var(--panel2);position:relative;min-width:120px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.range{position:relative;height:16px;min-width:110px}.range::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--line)}.basis td{white-space:normal;vertical-align:top}.basis td:first-child{white-space:nowrap}.range .r{position:absolute;top:6px;height:4px;border-radius:2px;opacity:.45}.range .m{position:absolute;top:2px;width:3px;height:12px;border-radius:2px;margin-left:-1px}
+.score{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;max-width:560px;margin:.6em 0}.score .bar{min-width:0}
+.ev{border-left:3px solid var(--line);padding-left:10px;margin:.5em 0}.why{color:var(--warn)}
+footer{margin-top:3em;color:var(--muted);font-size:.85rem}
+.q{font-size:1.12rem;line-height:1.3;margin:0}.sub{font-size:.8rem;color:var(--muted);margin:.15em 0 0;overflow-wrap:anywhere}
+.meter{margin:.8em 0 .2em}.meter .mt{display:flex;justify-content:space-between;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}.meter .mt span:first-child{color:var(--bad)}.meter .mt span:last-child{color:var(--good)}
+.meter .track{height:8px;border-radius:4px;background:var(--good);opacity:.9;overflow:hidden;margin-top:3px}.meter .track i{display:block;height:100%;width:calc(var(--p,50) * 1%);background:var(--bad);border-right:2px solid var(--panel);transition:width .4s}
+.meter .start{position:relative;height:0}.when{font-size:.82rem;color:var(--muted);white-space:nowrap}
+small.live{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--good);border:1px solid currentColor;border-radius:99px;padding:0 6px;vertical-align:2px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:1em 0;padding:0;list-style:none}
+.steps li{background:var(--panel);border-radius:12px;padding:12px 14px 12px 46px;position:relative}.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;font-size:.8rem;display:grid;place-items:center}.steps b{display:block}
+.explain{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;margin:1em 0;max-width:46em}
+.wbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.wbar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:52px;position:relative}
+.wbar .brand{font-weight:750;letter-spacing:-.01em;margin-right:auto;text-decoration:none;color:var(--fg)}.wbar .brand span{color:var(--accent)}
+#walletbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:flex-end}
+#walletbar .who{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:.9rem}#walletbar .who img{border-radius:4px}#walletbar .bal{font-variant-numeric:tabular-nums}
+#walletbar .acts{display:flex;gap:6px}.ph-only{display:none}.menu .mhead{padding:6px 10px 8px;border-bottom:1px solid var(--line);font-size:.88rem}
+.charts>.chart:only-child{max-width:460px}.trade.over .sides,.trade.over .amt,.trade.over .trade-h .muted{display:none}
+.btn{font:inherit;font-size:.9rem;font-weight:600;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--muted)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}.jump{margin:.2em 0 0;display:flex;gap:8px;flex-wrap:wrap}html{scroll-padding-top:72px}.btn.quiet{background:none;border-color:transparent;color:var(--muted)}.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.side:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.menu{position:absolute;right:16px;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.menu button{display:flex;gap:8px;align-items:center;font:inherit;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}.menu button:hover{background:var(--panel)}
+.toast{flex-basis:100%;font-size:.88rem;background:var(--panel);border-radius:8px;padding:6px 10px;text-align:left}.toast.bad,.bad{color:var(--bad)}.good{color:var(--good)}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:1em 0}.help h3{margin-top:0}
+.trade{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:.8em 0}
+.trade-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.trade-h .muted{font-size:.85rem}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.side{font:inherit;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 8px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;min-height:56px}
+.side b{font-size:1rem}.side span{grid-row:2;font-size:.8rem;color:var(--muted)}.side i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.side.yes[aria-pressed=true]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}.side.yes b,.side.yes i{color:var(--bad)}
+.side.no[aria-pressed=true]{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}.side.no b,.side.no i{color:var(--good)}
+.amt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 4px}.amt>span:first-child{font-size:.85rem;color:var(--muted)}
+.field{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px}.field input{font:inherit;font-weight:600;width:6.5em;border:0;background:none;color:var(--fg);padding:8px 0;min-height:40px}.field em{font-style:normal;color:var(--muted);font-size:.85rem}
+.chips{display:inline-flex;gap:6px}.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:none;color:var(--fg);border-radius:99px;padding:5px 12px;cursor:pointer;min-height:34px}
+.quote{margin:8px 0;min-height:2.5em}.quote p{margin:.2em 0}.quote .big{font-weight:650;font-size:1.02rem}.quote .small{font-size:.82rem}
+.go{width:100%;min-height:46px;font-size:1rem}.status{font-size:.9rem;margin-top:8px}.status:empty{display:none}.holdings{font-size:.85rem;margin-top:6px}.holdings:empty{display:none}
+html:not(.js) .needs-js{display:none}
+@media (max-width:520px){.hero h1{font-size:1.8rem}.tile .n{font-size:1.5rem}.wbar .in{padding:6px 12px;flex-wrap:nowrap}.btn{padding:7px 11px}#walletbar .who{font-size:.84rem}
+.ph-hide{display:none!important}.ph-only{display:inline-flex}#walletbar{flex-wrap:nowrap}.menu{right:12px}
+.steps{gap:6px}.steps li{padding:9px 12px 9px 42px;font-size:.92rem}.steps li::before{left:12px;top:10px}}
+</style></head><body><header class="wbar"><div class="in"><a class="brand" href="#top">Rug <span>Odds</span></a><div id="walletbar"><noscript><span class="muted">Turn on JavaScript to trade here; the markets below read fine without it.</span></noscript></div></div></header><main>
+<section class="hero" id="top"><div class="eyebrow">Solana devnet · play money only</div>
+<h1>Rug <span>Odds</span></h1>
+<p class="lede">About to buy a Solana token that's only hours old? <b>See how often tokens that young fall 90%</b>, and a live market on whether this one will. Take a side with free play money.</p>
+<p class="explain">Each market asks one yes-or-no question. A <b>YES</b> share pays 1 mUSDC if the token falls 90% in the window; a <b>NO</b> share pays 1 mUSDC if it doesn't. So the price of YES is the market's odds: 62¢ means 62%.</p>
+<ol class="steps needs-js">
+<li><b>Connect a wallet set to devnet</b>Phantom, Solflare, Backpack or any Solana wallet.</li>
+<li><b>Get free play money</b>One tap asks PREDICT's devnet faucet for 1,000 mUSDC.</li>
+<li><b>Pick YES or NO on a market</b>Your wallet shows the trade before you approve it.</li>
+</ol>
+<p class="jump"><a class="btn" href="#markets">See the markets</a> <a class="btn quiet" href="#how">How a market works</a></p>
+<section class="help" id="wallethelp" hidden><h3>No Solana wallet in this browser</h3>
+<p><b>On a phone:</b> open this page inside your wallet app, where it can connect: <span data-open-in></span>.</p>
+<p><b>On a computer:</b> add Phantom, Solflare or Backpack to your browser, then reload this page.</p>
+<p><b>Then switch it to devnet</b>, where this play money lives. In Phantom: Settings, Developer Settings, Testnet Mode, Solana Devnet. Nothing here costs real money.</p>
+<p><button type="button" class="btn" data-close>Got it</button></p></section></section>
+<p><span class="pill">devnet: play money only</span><span class="pill">updated 2026-12-02 01:52 UTC</span><span class="pill">not advice</span></p>
+<div class="tiles"><div class="tile"><div class="n">0</div><div class="l">markets opened on devnet</div></div><div class="tile"><div class="n">0</div><div class="l">trading now</div></div><div class="tile"><div class="n">0</div><div class="l">window over, waiting to settle</div></div><div class="tile"><div class="n">0</div><div class="l">settled: fell 90% / held</div></div></div>
+
+<h2 id="markets">The markets</h2>
+<p class="muted">No markets yet. The first ones open soon, and this page updates when they do.</p>
+<h2 id="how">How each market works</h2>
+<div class="how">
+<div><span class="step">1 · READ</span><b>The token, right now</b>Its age since its first trade, its pool's price, its liquidity, and what RugCheck lists, from GeckoTerminal, Jupiter and RugCheck.</div>
+<div><span class="step">2 · PRICE</span><b>Odds from what happened before</b>Of tokens the same age that research followed, how many fell 90%? The market opens there, with the range those counts allow.</div>
+<div><span class="step">3 · TRADE</span><b>An open market on devnet</b>A pm-AMM market whose price moves as people buy YES or NO, and whose liquidity thins as the end nears. Anyone can take a side with its address alone.</div>
+<div><span class="step">4 · SETTLE</span><b>By the rule in its name</b>When the window ends, the same price data decides YES or NO. The rule, the price it measures from and the evidence's fingerprint are written on chain beside the market. What can't be read stays open.</div>
+</div><h2 id="basis">Where the starting odds come from</h2><p class="muted">Research hasn't answered yet, so markets open at an even guess and say so.</p><h2 id="score">Is it any good?</h2><p>Each settled market scores its starting odds against what happened (the Brier score: 0 is perfect, 0.25 is a coin flip). None has settled yet; the first 48-hour markets settle two days after they open. Until then, the only evidence is research's own counts, shown here once it answers.</p>
+<h2 id="rules">How a market settles</h2>
+<p><b>24-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 24 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>48-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 48 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>7-day market.</b> YES if, 7 days after the open, RugCheck marks it rugged, or its price or liquidity on Jupiter is 10% or less of what it was at the open (no longer listed counts as liquidity gone). Otherwise NO.</p>
+<p class="muted">Price at the open: for the 24-hour and 48-hour markets, the token's pool price on GeckoTerminal at the moment the market opened (the 4-hour candle in force); for 7-day markets, Jupiter's price and liquidity then. If the pool stops trading because the token moved pools, its busiest new pool is joined on from when it opened. A market settles only after its window has ended and its last candle has closed; an outcome that can't be read is never guessed, and the market stays open with the reason shown.</p>
+<h2 id="built">How it's built</h2>
+<p>Markets run on PREDICT's pm-AMM program (<a href="https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">GV1F…N16y</a>, Paradigm's pm-AMM: price = Φ((y − x) / L₀√(T − t))). Rug Odds writes its own Solana transactions with Node alone: every address, instruction and signature was checked byte for byte against @solana/web3.js and @solana/spl-token, and every instruction against the program's published interface. Each one is run first as a dry run on the chain.</p>
+<p>Every market carries its own receipt on chain. The transaction that opens it also writes, through Solana's Memo program, the token, the rule, the price it measures from and the counts behind its starting odds; the one that settles it writes what the rule found and the sha256 of the full evidence kept here. Open any of those transactions on the explorer to read the words from devnet itself, so nobody has to take this page's word for any market on it.</p>
+<p>Starting odds are a pull from the separate research project (one small question, one JSON line back, kept word for word beside the market). Rug Odds works without it, and says so on the market when it had to.</p>
+<p>This board is a copy that the phone running the markets publishes. The odds marked live are read from devnet by your browser. Trading here runs the very code the phone trades with: the same checks, a dry run on the chain first, and a price limit 1% under the quote, so if the price moves first, nothing trades. Your wallet shows each transaction before you approve it, and this page checks what your wallet signed against what it built before sending it to devnet. It talks only to Solana devnet and PREDICT's devnet faucet, and holds no key.</p>
+
+<footer>Rug Odds · devnet only: nothing here has value or is advice · published from the phone 2026-12-02 01:52 UTC; live odds from devnet</footer>
+</main><script type="application/json" id="rug-odds-data">{"made_at":"2026-12-02T01:52:23.918Z","program":"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y","markets":[]}</script><script type="module" src="app/board.mjs"></script></body></html>
