@@ -2,18 +2,24 @@
 // their own devnet wallet. The page reads fine without it (the numbers the phone published); this adds what's live.
 // It runs the same trade plan as `rugodds trade` on the phone (lib/tradeplan.mjs): the same checks, the same dry run on
 // the chain first, the same 1% price limit. It talks only to Solana devnet and PREDICT's devnet faucet, holds no key,
-// and sends nothing a visitor didn't approve in their own wallet.
+// and sends nothing a visitor didn't approve in their own wallet. Devnet SOL for fees is a link to faucet.solana.com,
+// which the visitor opens themselves (devnet's own airdrop has been closed since Nov 3, 2026).
+//
+// Signal that comes and goes (a phone between towers, a café's Wi-Fi sign-in page) is waited out for a few minutes
+// with a notice at the top, and a trade or collect whose answer it took is written down in this browser first, then
+// looked up on devnet before the next one, so a dropped answer never turns into a second trade.
 import { createRpc } from "../lib/rpc.mjs";
 import { createChain } from "../lib/chain.mjs";
 import * as pm from "../lib/pmamm.mjs";
 import * as tp from "../lib/tradeplan.mjs";
 import { checkSigned, unsignedWire } from "../lib/walletsign.mjs";
-import { askFaucet, nextAsk } from "../lib/faucet.mjs";
+import { askFaucet, nextAsk, SOL_FAUCET } from "../lib/faucet.mjs";
 import { watchWallets, walletLook, connect, disconnect, signWire, walletWhy, openInWallet, onAccountChange } from "./wallets.mjs";
 
 const DATA = JSON.parse(document.getElementById("rug-odds-data")?.textContent || "{}");
 const MUSDC = pm.DEVNET_MUSDC;
-const rpc = createRpc({ fetchImpl: (u, i) => fetch(u, i), maxCalls: 5000 });
+const OFFLINE_WAIT_MS = 3 * 60_000; // a visitor is waiting at the screen: a few minutes, then say so
+const rpc = createRpc({ fetchImpl: (u, i) => fetch(u, i), maxCalls: 5000, offlineWaitMs: OFFLINE_WAIT_MS, onEvent: (e) => { if (e.type === "offline") netNote(false); else if (e.type === "online") netNote(true); } });
 const chain = createChain(rpc);
 const explorer = (kind, id) => `https://explorer.solana.com/${kind}/${id}?cluster=devnet`;
 const short = (a) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "");
@@ -70,6 +76,57 @@ function paintLive(m) {
   if (meter && m.live.price != null) { meter.style.setProperty("--p", (m.live.price * 100).toFixed(1)); meter.setAttribute("aria-valuenow", (m.live.price * 100).toFixed(0)); const lab = meter.querySelector("[data-yes]"); if (lab) lab.textContent = `YES ${pct(m.live.price, 0)}`; const nl = meter.querySelector("[data-no]"); if (nl) nl.textContent = `NO ${pct(1 - m.live.price, 0)}`; }
 }
 
+// ---- signal -----------------------------------------------------------------------------------------------------------
+// One line under the top bar while devnet can't be reached: what's happening, and that nothing is lost.
+const netEl = (() => { const w = document.querySelector(".wbar"); if (!w) return null; const el = h("div", { class: "netnote", role: "status", "aria-live": "polite", hidden: true }); w.append(el); return el; })();
+function netNote(up) {
+  if (!netEl) return;
+  clearTimeout(netNote.timer);
+  if (!up) { netEl.className = "netnote down"; netEl.hidden = false; fill(netEl, h("b", {}, "No connection. "), "Trying again by itself; nothing you did is lost."); return; }
+  if (netEl.hidden) return;
+  netEl.className = "netnote up"; fill(netEl, h("b", {}, "Back online. "), "Carrying on.");
+  netNote.timer = setTimeout(() => { netEl.hidden = true; }, 3000);
+}
+const offline = () => rpc.outage.down || navigator.onLine === false;
+
+// ---- a trade the signal cut off -------------------------------------------------------------------------------------
+// Written down in this browser just before it leaves (chain.send's beforeSend), and cleared once devnet answers. One
+// still written down is looked up on devnet before the next trade or collect, so a lost answer is never a second trade.
+const pendingKey = (owner) => `rugodds.pending.${owner}`;
+const readPending = (owner) => { try { return JSON.parse(store.get(pendingKey(owner)) ?? "null"); } catch { return null; } };
+const notePending = (x) => async ({ signature, lastValidBlockHeight }) => store.set(pendingKey(state.owner), JSON.stringify({ ...x, signature, lastValid: lastValidBlockHeight, at: Date.now() }));
+const clearPending = (owner, signature = null) => { const p = readPending(owner); if (p && (!signature || p.signature === signature)) store.set(pendingKey(owner), null); };
+// -> null when nothing is written down, else { outcome: "landed" | "failed" | "dropped", p }. Throws while devnet can't be
+// reached, and the note stays for the next look.
+async function settleLastTrade(owner = state.owner) {
+  const p = owner ? readPending(owner) : null;
+  if (!p?.signature) return null;
+  let outcome;
+  const seen = await chain.status(p.signature, true);
+  if (seen.state === "landed") outcome = "landed";
+  else if (seen.state === "failed") outcome = "failed";
+  else {
+    try { await chain.confirm(p.signature, p.lastValid ?? 0); outcome = "landed"; }
+    catch (e) { if (e.kind === "failed") outcome = "failed"; else if (e.kind === "expired") outcome = "dropped"; else throw e; }
+  }
+  clearPending(owner, p.signature);
+  return { outcome, p };
+}
+const what = (p) => (p.kind === "claim" ? `collect in ${p.title}` : `trade (${String(p.side).toUpperCase()} for ${num(p.paid)} mUSDC in ${p.title})`);
+const lastSaid = ({ outcome, p }) => (outcome === "landed" ? `Your last ${what(p)} went through after all, though the signal took its answer.` : `Your last ${what(p)} didn't go through, so nothing changed.`);
+// Looks up a trade the signal cut off, says what became of it, and refreshes what it changed.
+async function checkLastTrade() {
+  try {
+    const r = await settleLastTrade();
+    if (!r) return null;
+    toastBar(lastSaid(r));
+    await refreshWallet();
+    for (const m of state.markets.values()) if (m.address === r.p.market) { await readLive(m); paintLive(m); }
+    changed();
+    return r;
+  } catch { return null; } // still no signal: it stays written down
+}
+
 // ---- the wallet bar -----------------------------------------------------------------------------------------------
 const bar = document.getElementById("walletbar");
 const help = document.getElementById("wallethelp");
@@ -91,6 +148,7 @@ async function useWallet(w, { silent = false } = {}) {
     paintBar(); changed();
     if (state.devnet == null) { try { await chain.isDevnet(); state.devnet = true; } catch (e) { state.devnet = false; state.walletError = String(e.message ?? e); } }
     await refreshWallet();
+    checkLastTrade();
   } catch (e) { if (!silent) toastBar(`Couldn't connect: ${walletWhy(e)}.`); }
 }
 async function leave() {
@@ -99,11 +157,12 @@ async function leave() {
   store.set("rugodds.wallet", null);
   paintBar(); changed();
 }
-function toastBar(text) {
+function toastBar(...what) {
   const t = bar.querySelector(".toast") ?? bar.appendChild(h("div", { class: "toast", role: "status" }));
-  t.textContent = text;
-  clearTimeout(toastBar.timer); toastBar.timer = setTimeout(() => t.remove(), 7000);
+  fill(t, ...what);
+  clearTimeout(toastBar.timer); toastBar.timer = setTimeout(() => t.remove(), 9000);
 }
+const solLink = (text = "Get devnet SOL") => h("a", { href: SOL_FAUCET.url, target: "_blank", rel: "noopener noreferrer", class: "btn primary getsol" }, text);
 function chooser() {
   if (!state.wallets.length) { showHelp(true); return; }
   if (state.wallets.length === 1) { useWallet(state.wallets[0]); return; }
@@ -126,12 +185,14 @@ function paintBar() {
       h("button", { type: "button", class: "btn primary", onclick: chooser }, state.wallets.length ? "Connect wallet" : "How to connect"));
   } else {
     const look = walletLook(state.wallet);
-    const low = (state.money != null && state.money < 1) || (state.sol != null && state.sol < tp.MIN_SOL_TRADE);
+    const lowSol = state.sol != null && state.sol < tp.MIN_SOL_TRADE;
+    const low = (state.money != null && state.money < 1) && !lowSol;
     // On a phone the bar keeps to one line: the balance, play money when it's needed, and a menu for the rest.
     fill(bar,
       h("span", { class: "who" }, look.icon ? h("img", { src: look.icon, alt: "", width: 18, height: 18 }) : null, h("b", { class: "ph-hide" }, short(state.owner)),
         h("span", { class: "bal" }, state.money == null ? "…" : `${num(state.money)} mUSDC`), h("span", { class: "bal muted ph-hide" }, state.sol == null ? "" : `${num(state.sol, 3)} SOL`)),
       h("span", { class: "acts" },
+        lowSol ? solLink() : null,
         h("button", { type: "button", class: `btn getmoney ${low ? "primary" : "ph-hide"}`, onclick: getMoney }, "Get play money"),
         h("button", { type: "button", class: "btn quiet ph-hide", onclick: leave }, "Disconnect"),
         h("button", { type: "button", class: "btn quiet more ph-only", "aria-label": "Wallet", "aria-haspopup": "menu", onclick: walletMenu }, "•••")));
@@ -145,6 +206,7 @@ function walletMenu() {
   const menu = h("div", { class: "menu", role: "menu" },
     h("div", { class: "mhead" }, h("b", {}, short(state.owner)), h("span", { class: "muted" }, ` · ${state.sol == null ? "?" : num(state.sol, 3)} SOL for fees`)),
     h("button", { type: "button", role: "menuitem", onclick: () => { menu.remove(); getMoney(); } }, "Get play money"),
+    h("button", { type: "button", role: "menuitem", onclick: () => { menu.remove(); window.open(SOL_FAUCET.url, "_blank", "noopener"); } }, "Get devnet SOL for fees"),
     h("button", { type: "button", role: "menuitem", onclick: () => { menu.remove(); leave(); } }, "Disconnect"));
   bar.append(menu);
   setTimeout(() => document.addEventListener("click", function off(e) { if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener("click", off); } }), 0);
@@ -162,13 +224,11 @@ async function getMoney() {
     store.set(lastKey, new Date().toISOString());
     toastBar("PREDICT's faucet said yes. Waiting for it to arrive…");
     for (let i = 0; i < 12; i++) { await new Promise((res) => setTimeout(res, 2500)); await refreshWallet(); if ((state.money ?? 0) > before) break; }
-    toastBar((state.money ?? 0) > before ? `${num(state.money - before)} mUSDC arrived. Pick a side on any market below.` : "Asked, but nothing has arrived yet. It can take a minute; the balance above updates by itself.");
+    const arrived = (state.money ?? 0) > before;
+    if ((state.sol ?? 0) < tp.MIN_SOL_TRADE) toastBar(arrived ? `${num(state.money - before)} mUSDC arrived. ` : "Asked; the mUSDC can take a minute. ", `Trading also needs about ${tp.MIN_SOL_TRADE} devnet SOL for fees, which PREDICT's faucet doesn't give: `, link(SOL_FAUCET.url, `get some free at ${SOL_FAUCET.host}`), ".");
+    else toastBar(arrived ? `${num(state.money - before)} mUSDC arrived. Pick a side on any market below.` : "Asked, but nothing has arrived yet. It can take a minute; the balance above updates by itself.");
   } else {
-    let sol = "";
-    if ((state.sol ?? 0) < tp.MIN_SOL_TRADE) {
-      try { await chain.rpc.call("requestAirdrop", [state.owner, 1_000_000_000]); sol = " Devnet sent 1 SOL for fees; it shows in a few seconds."; setTimeout(refreshWallet, 6000); }
-      catch { sol = " For devnet SOL, faucet.solana.com gives it free."; }
-    }
+    const sol = (state.sol ?? 0) < tp.MIN_SOL_TRADE ? ` Your wallet also needs about ${tp.MIN_SOL_TRADE} devnet SOL for fees: ${SOL_FAUCET.host} gives it free.` : "";
     // When to try again: the faucet's own answer if the browser may read it, else an hour after this wallet last got some here.
     const next = r.retryAfterS ? new Date(Date.now() + r.retryAfterS * 1000) : nextAsk(store.get(lastKey), new Date());
     const at = next ? next.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : null;
@@ -177,6 +237,15 @@ async function getMoney() {
     toastBar(`${why}${sol}`);
   }
   paintBar();
+}
+
+// What a failed trade or collect says. The signal taking the answer is not a failure: it may have gone through, and the
+// page looks it up before the next one. No signal before anything was sent means nothing happened.
+function lostSaid(e, word, nothing) {
+  if (e?.kind === "unknown") return [`The signal went before devnet answered, so this page can't tell yet whether your ${word} went through. It checks devnet before you ${word} again, so nothing happens twice.`, "bad"];
+  if (e?.signature) clearPending(state.owner, e.signature); // devnet answered: refused, failed or too late
+  if (e?.kind === "offline") return [`${nothing}: there's no connection right now. Try again once you're back online.`, "bad"];
+  return [`${nothing}: ${plain(e instanceof tp.TradeStop ? e.message : walletWhy(e))}.`, "bad"];
 }
 
 // ---- a trade panel ----------------------------------------------------------------------------------------------------
@@ -222,36 +291,61 @@ function panelFor(m, root) {
     if (!state.owner) return chooser();
     if (m.live?.resolved) return collect();
     const stop = ui.quote?.stop;
-    if (stop?.kind === "no-money" || stop?.kind === "no-sol") return getMoney();
+    if (stop?.kind === "no-sol") { window.open(SOL_FAUCET.url, "_blank", "noopener"); return; }
+    if (stop?.kind === "no-money") return getMoney();
     if (!ui.quote?.q || ui.busy) return;
     ui.busy = true; paint();
     try {
+      if (readPending(state.owner)) {
+        say("Checking whether your last trade went through first…");
+        const last = await settleLastTrade();
+        if (last) {
+          await Promise.all([readLive(m), refreshWallet(), readHoldings()]); paintLive(m);
+          if (last.outcome === "landed" && last.p.kind === "buy" && last.p.market === m.address && last.p.side === ui.side && last.p.paid === Number(ui.amount)) {
+            say(`${lastSaid(last)} Nothing more was bought; press again to buy more.`, "good");
+            ui.busy = false; ui.quote = null; paint(); requote(); return;
+          }
+          toastBar(lastSaid(last));
+        }
+      }
       say("Checking the price again…");
       const checked = tp.checkTrade({ side: ui.side, amount: ui.amount });
       await readLive(m);
       const q = await tp.quoteTrade({ chain, owner: state.owner, address: m.address, market: m.live.market, side: ui.side, raw: checked.raw, slip: checked.slip, k: m.k, moneyName: () => "mUSDC" });
       say("Approve it in your wallet…");
-      const sent = await chain.send({ payer: state.owner, instructions: q.instructions, sign: signer(q.instructions), onEvent: (e) => { if (e.type === "sent") say("Sent. Waiting for devnet to confirm…"); } });
+      const sent = await chain.send({ payer: state.owner, instructions: q.instructions, sign: signer(q.instructions), onEvent: (e) => { if (e.type === "sent") say("Sent. Waiting for devnet to confirm…"); },
+        beforeSend: notePending({ kind: "buy", market: m.address, side: ui.side, paid: Number(ui.amount), title: m.title }) });
+      clearPending(state.owner, sent.signature);
       await Promise.all([readLive(m), refreshWallet(), readHoldings()]);
       paintLive(m);
       say(h("span", {}, h("b", {}, `Done: you bought ${num(q.shares)} ${ui.side.toUpperCase()} for ${num(q.paid)} mUSDC. `), link(explorer("tx", sent.signature), "See it on the explorer")), "good");
       ui.quote = null; requote();
-    } catch (e) { say(`Nothing was traded: ${plain(e instanceof tp.TradeStop ? e.message : walletWhy(e))}.`, "bad"); }
+    } catch (e) { say(...lostSaid(e, "trade", "Nothing was traded")); }
     ui.busy = false; paint();
   }
   async function collect() {
     if (ui.busy) return;
     ui.busy = true; paint();
     try {
+      if (readPending(state.owner)) {
+        say("Checking whether your last collect went through first…");
+        const last = await settleLastTrade();
+        if (last) {
+          await Promise.all([refreshWallet(), readHoldings()]);
+          if (last.outcome === "landed" && last.p.kind === "claim" && last.p.market === m.address) { say(lastSaid(last), "good"); ui.busy = false; paint(); return; }
+          toastBar(lastSaid(last));
+        }
+      }
       say("Approve it in your wallet…");
       const instructions = tp.claimInstructions({ owner: state.owner, address: m.address, market: m.live.market });
       const sim = await chain.simulate({ payer: state.owner, instructions });
       if (!sim.ok) throw new Error(`the dry run failed: ${sim.why}`);
       const before = state.money ?? 0;
-      const sent = await chain.send({ payer: state.owner, instructions, sign: signer(instructions) });
+      const sent = await chain.send({ payer: state.owner, instructions, sign: signer(instructions), beforeSend: notePending({ kind: "claim", market: m.address, title: m.title }) });
+      clearPending(state.owner, sent.signature);
       await Promise.all([refreshWallet(), readHoldings()]);
       say(h("span", {}, h("b", {}, `Collected ${num((state.money ?? 0) - before)} mUSDC. `), link(explorer("tx", sent.signature), "See it on the explorer")), "good");
-    } catch (e) { say(`Nothing was collected: ${plain(walletWhy(e))}.`, "bad"); }
+    } catch (e) { say(...lostSaid(e, "collect", "Nothing was collected")); }
     ui.busy = false; paint();
   }
   function say(what, tone = "") { status.className = `status ${tone}`; fill(status, what); }
@@ -284,9 +378,9 @@ function panelFor(m, root) {
     if (state.devnet === false) { fill(quoteEl, h("p", { class: "bad" }, "Trading is off: this page couldn't confirm it's on devnet.")); go.disabled = true; go.textContent = "Trading is off"; return; }
     const stop = ui.quote?.stop;
     if (stop) {
-      const fix = stop.kind === "no-money" ? "Get play money" : stop.kind === "no-sol" ? "Get play money" : null;
+      const fix = stop.kind === "no-money" ? "Get play money" : stop.kind === "no-sol" ? "Get devnet SOL" : null;
       const said = plain(stop.message);
-      fill(quoteEl, h("p", { class: "bad" }, stop.kind === "no-money" ? `Your wallet holds ${num(stop.held ?? 0)} mUSDC; this trade needs ${num(usd)}. Tap Get play money for free mUSDC.` : stop.kind === "no-sol" ? "Your wallet needs a little devnet SOL for the fee. Get play money asks for some too." : `${said[0]?.toUpperCase() ?? ""}${said.slice(1)}.`));
+      fill(quoteEl, h("p", { class: "bad" }, stop.kind === "no-money" ? `Your wallet holds ${num(stop.held ?? 0)} mUSDC; this trade needs ${num(usd)}. Tap Get play money for free mUSDC.` : stop.kind === "no-sol" ? `Your wallet needs about ${tp.MIN_SOL_TRADE} devnet SOL for the fee and its first share accounts. ${SOL_FAUCET.host} gives it free; this updates once it arrives.` : `${said[0]?.toUpperCase() ?? ""}${said.slice(1)}.`));
       go.textContent = fix ?? "Can't trade this"; go.disabled = !fix || ui.busy; return;
     }
     const q = ui.quote?.q;
@@ -302,7 +396,11 @@ function panelFor(m, root) {
   // A new wallet, new money or a new price all change the quote: ask again (a quote is never older than what it shows).
   listeners.add(async () => {
     const key = `${state.money}|${state.sol}|${m.live?.price}|${m.live?.resolved}`;
-    if (state.owner !== ui.lastOwner) { ui.lastOwner = state.owner; ui.lastKey = key; ui.quote = null; await readHoldings(); requote(); }
+    // What the wallet holds here is read again when the wallet changes, and when the market's state first arrives or
+    // settles (a returning visitor's wallet can reconnect before the market is read, and Collect needs both).
+    const heldKey = `${state.owner}|${!!m.live?.market}|${m.live?.resolved}`;
+    if (heldKey !== ui.heldKey) { ui.heldKey = heldKey; await readHoldings(); paint(); }
+    if (state.owner !== ui.lastOwner) { ui.lastOwner = state.owner; ui.lastKey = key; ui.quote = null; requote(); }
     else if (key !== ui.lastKey && !ui.busy) { ui.lastKey = key; if (state.owner) requote(); }
   });
   paint();
@@ -352,6 +450,11 @@ function start() {
   paintBar();
   tick(); setInterval(tick, 30_000);
   readAll();
-  setInterval(() => { if (document.visibilityState === "visible") { readAll(); if (state.owner) refreshWallet(); } }, 45_000);
+  setInterval(() => { if (document.visibilityState === "visible" && !offline()) { readAll(); if (state.owner) refreshWallet(); } }, 45_000);
+  // The browser's own word on the signal: say it at once, and catch up as soon as it's back.
+  addEventListener("offline", () => netNote(false));
+  addEventListener("online", () => { netNote(true); readAll(); if (state.owner) { refreshWallet(); checkLastTrade(); } });
+  // Back from faucet.solana.com in another tab: the SOL may be in.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.owner && !offline()) refreshWallet(); });
 }
 start();

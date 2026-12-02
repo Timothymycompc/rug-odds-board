@@ -57,6 +57,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}.jump{margin:.
 .btn:focus-visible,.side:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .menu{position:absolute;right:16px;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .menu button{display:flex;gap:8px;align-items:center;font:inherit;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}.menu button:hover{background:var(--panel)}
+.netnote{max-width:980px;margin:0 auto;padding:6px 16px;font-size:.88rem}.netnote.down{color:var(--bad)}.netnote.up{color:var(--good)}
 .toast{flex-basis:100%;font-size:.88rem;background:var(--panel);border-radius:8px;padding:6px 10px;text-align:left}.toast.bad,.bad{color:var(--bad)}.good{color:var(--good)}
 .help{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:1em 0}.help h3{margin-top:0}
 .trade{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:.8em 0}
@@ -82,7 +83,7 @@ html:not(.js) .needs-js{display:none}
 <p class="explain">Each market asks one yes-or-no question. A <b>YES</b> share pays 1 mUSDC if the token falls 90% in the window; a <b>NO</b> share pays 1 mUSDC if it doesn't. So the price of YES is the market's odds: 62¢ means 62%.</p>
 <ol class="steps needs-js">
 <li><b>Connect a wallet set to devnet</b>Phantom, Solflare, Backpack or any Solana wallet.</li>
-<li><b>Get free play money</b>One tap asks PREDICT's devnet faucet for 1,000 mUSDC.</li>
+<li><b>Get free play money</b>One tap asks PREDICT's devnet faucet for 1,000 mUSDC. Fees take a little devnet SOL: <a href="https://faucet.solana.com/" target="_blank" rel="noopener noreferrer">faucet.solana.com</a> gives it free.</li>
 <li><b>Pick YES or NO on a market</b>Your wallet shows the trade before you approve it.</li>
 </ol>
 <p class="jump"><a class="btn" href="#markets">See the markets</a> <a class="btn quiet" href="#how">How a market works</a></p>
@@ -91,7 +92,7 @@ html:not(.js) .needs-js{display:none}
 <p><b>On a computer:</b> add Phantom, Solflare or Backpack to your browser, then reload this page.</p>
 <p><b>Then switch it to devnet</b>, where this play money lives. In Phantom: Settings, Developer Settings, Testnet Mode, Solana Devnet. Nothing here costs real money.</p>
 <p><button type="button" class="btn" data-close>Got it</button></p></section></section>
-<p><span class="pill">devnet: play money only</span><span class="pill">updated 2026-12-02 03:38 UTC</span><span class="pill">not advice</span></p>
+<p><span class="pill">devnet: play money only</span><span class="pill">updated 2026-12-02 05:16 UTC</span><span class="pill">not advice</span></p>
 <div class="tiles"><div class="tile"><div class="n">3</div><div class="l">markets opened on devnet</div></div><div class="tile"><div class="n">3</div><div class="l">trading now</div></div><div class="tile"><div class="n">0</div><div class="l">window over, waiting to settle</div></div><div class="tile"><div class="n">0</div><div class="l">settled: fell 90% / held</div></div></div>
 
 <h2 id="markets">The markets</h2>
@@ -110,8 +111,28 @@ html:not(.js) .needs-js{display:none}
 <p class="sub">On chain as “Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?” · <span class="when" data-ends="1796355397">ends Dec 4 03:36 UTC</span></p>
 <div class="meter" role="meter" aria-label="Market odds it falls 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
 <p class="muted">Token <a href="https://solscan.io/token/EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump">CAN</a> <code>EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump</code></p>
-<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v"><span class="muted">not read yet</span></div></div><div><div class="k">Age at the open</div><div class="v">2 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:36 to Dec 4 03:36 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
+<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−27%</div></div><div><div class="k">Age at the open</div><div class="v">2 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:36 to Dec 4 03:36 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
+<div class="charts"><div class="chart"><div class="t">Market price of YES</div><svg viewBox="0 0 320 130" role="img" aria-label="Market price of YES">
+<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
 
+<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/><text x="312" y="91.2" text-anchor="end">start 15%</text>
+<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
+<text x="30" y="18.0" text-anchor="end">100%</text><text x="30" y="110.0" text-anchor="end">0%</text>
+<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.6,95.2"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:36 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="43.6" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g>
+<circle class="dot" cx="43.6" cy="95.2" r="4" style="fill:var(--accent)"/>
+</svg></div><div class="chart"><div class="t">Token price, share of the open (log scale)</div><svg viewBox="0 0 320 130" role="img" aria-label="Token price, share of the open (log scale)">
+<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
+<line class="one" x1="34" x2="312" y1="37.8" y2="37.8"/><text x="30" y="41.8" text-anchor="end">100%</text>
+<line class="lim" x1="34" x2="312" y1="93.3" y2="93.3"/><text x="312" y="89.3" text-anchor="end">90% down</text>
+<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
+<text x="30" y="18.0" text-anchor="end">316%</text><text x="30" y="110.0" text-anchor="end">5%</text>
+<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--s2)" d="M34.0,37.8L43.6,45.4"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="37.8" r="8"/><title>2026-12-02 03:36 UTC: 100%</title></g><g class="pt"><circle class="hit" cx="43.6" cy="45.4" r="8"/><title>2026-12-02 05:15 UTC: 73%</title></g>
+<circle class="dot" cx="43.6" cy="45.4" r="4" style="fill:var(--s2)"/>
+</svg></div></div>
 
 <p><small>Market <a href="https://explorer.solana.com/address/C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC?cluster=devnet">C8v4…DPwC</a> · opened in <a href="https://explorer.solana.com/tx/5ez21uYyJQEwJtMetTfXxURBJcYxiyvmSAXFrmP9A4GgJUckuVzhm6vRkQwX39ZnwbehD6rCbtdsbCTL3gsPGNnf?cluster=devnet">5ez2…GNnf</a></small></p>
 <div class="trade needs-js" aria-label="Trade this market"></div>
@@ -121,8 +142,28 @@ html:not(.js) .needs-js{display:none}
 <p class="sub">On chain as “Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?” · <span class="when" data-ends="1796355333">ends Dec 4 03:35 UTC</span></p>
 <div class="meter" role="meter" aria-label="Market odds it falls 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
 <p class="muted">Token <a href="https://solscan.io/token/F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4">Warren</a> <code>F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4</code></p>
-<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v"><span class="muted">not read yet</span></div></div><div><div class="k">Age at the open</div><div class="v">4.3 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:35 to Dec 4 03:35 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
+<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−15%</div></div><div><div class="k">Age at the open</div><div class="v">4.3 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:35 to Dec 4 03:35 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
+<div class="charts"><div class="chart"><div class="t">Market price of YES</div><svg viewBox="0 0 320 130" role="img" aria-label="Market price of YES">
+<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
 
+<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/><text x="312" y="91.2" text-anchor="end">start 15%</text>
+<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
+<text x="30" y="18.0" text-anchor="end">100%</text><text x="30" y="110.0" text-anchor="end">0%</text>
+<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.7,95.2"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:35 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="43.7" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g>
+<circle class="dot" cx="43.7" cy="95.2" r="4" style="fill:var(--accent)"/>
+</svg></div><div class="chart"><div class="t">Token price, share of the open (log scale)</div><svg viewBox="0 0 320 130" role="img" aria-label="Token price, share of the open (log scale)">
+<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
+<line class="one" x1="34" x2="312" y1="37.8" y2="37.8"/><text x="30" y="41.8" text-anchor="end">100%</text>
+<line class="lim" x1="34" x2="312" y1="93.3" y2="93.3"/><text x="312" y="89.3" text-anchor="end">90% down</text>
+<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
+<text x="30" y="18.0" text-anchor="end">316%</text><text x="30" y="110.0" text-anchor="end">5%</text>
+<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--s2)" d="M34.0,37.8L43.7,41.8"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="37.8" r="8"/><title>2026-12-02 03:35 UTC: 100%</title></g><g class="pt"><circle class="hit" cx="43.7" cy="41.8" r="8"/><title>2026-12-02 05:15 UTC: 85%</title></g>
+<circle class="dot" cx="43.7" cy="41.8" r="4" style="fill:var(--s2)"/>
+</svg></div></div>
 
 <p><small>Market <a href="https://explorer.solana.com/address/9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN?cluster=devnet">9dgQ…b8ZN</a> · opened in <a href="https://explorer.solana.com/tx/3hjnQZcRYXmgHHzkEu1pcPMx7iF4rQRJUfqij1vVLAXumVkgtW3VXRJh8RkciuN1588ikjNaAnJBcWHK2wxJrN5H?cluster=devnet">3hjn…rN5H</a></small></p>
 <div class="trade needs-js" aria-label="Trade this market"></div>
@@ -151,7 +192,7 @@ html:not(.js) .needs-js{display:none}
 <p>Markets run on PREDICT's pm-AMM program (<a href="https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">GV1F…N16y</a>, Paradigm's pm-AMM: price = Φ((y − x) / L₀√(T − t))). Rug Odds writes its own Solana transactions with Node alone: every address, instruction and signature was checked byte for byte against @solana/web3.js and @solana/spl-token, and every instruction against the program's published interface. Each one is run first as a dry run on the chain.</p>
 <p>Every market carries its own receipt on chain. The transaction that opens it also writes, through Solana's Memo program, the token, the rule, the price it measures from and the counts behind its starting odds; the one that settles it writes what the rule found and the sha256 of the full evidence kept here. Open any of those transactions on the explorer to read the words from devnet itself, so nobody has to take this page's word for any market on it.</p>
 <p>Starting odds are a pull from the separate research project (one small question, one JSON line back, kept word for word beside the market). Rug Odds works without it, and says so on the market when it had to.</p>
-<p>This board is a copy that the phone running the markets publishes. The odds marked live are read from devnet by your browser. Trading here runs the very code the phone trades with: the same checks, a dry run on the chain first, and a price limit 1% under the quote, so if the price moves first, nothing trades. Your wallet shows each transaction before you approve it, and this page checks what your wallet signed against what it built before sending it to devnet. It talks only to Solana devnet and PREDICT's devnet faucet, and holds no key.</p>
+<p>This board is a copy that the phone running the markets publishes. The odds marked live are read from devnet by your browser. Trading here runs the very code the phone trades with: the same checks, a dry run on the chain first, and a price limit 1% under the quote, so if the price moves first, nothing trades. Your wallet shows each transaction before you approve it, and this page checks what your wallet signed against what it built before sending it to devnet. It talks only to Solana devnet and PREDICT's devnet faucet, and holds no key. If the signal drops mid-trade, it looks the trade up on devnet before the next one, so nothing happens twice.</p>
 
-<footer>Rug Odds · devnet only: nothing here has value or is advice · published from the phone 2026-12-02 03:38 UTC; live odds from devnet</footer>
-</main><script type="application/json" id="rug-odds-data">{"made_at":"2026-12-02T03:38:47.586Z","program":"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y","markets":[{"address":"6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw","title":"Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355512,"start_p":0.14814814814814814},{"address":"C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC","title":"Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?","status":"open","rule":"path","k":1.0000001085189392,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355397,"start_p":0.14814814814814814},{"address":"9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN","title":"Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355333,"start_p":0.14814814814814814}]}</script><script type="module" src="app/board.mjs"></script></body></html>
+<footer>Rug Odds · devnet only: nothing here has value or is advice · published from the phone 2026-12-02 05:16 UTC; live odds from devnet</footer>
+</main><script type="application/json" id="rug-odds-data">{"made_at":"2026-12-02T05:16:06.861Z","program":"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y","markets":[{"address":"6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw","title":"Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355512,"start_p":0.14814814814814814},{"address":"C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC","title":"Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?","status":"open","rule":"path","k":1.0000001085189392,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355397,"start_p":0.14814814814814814},{"address":"9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN","title":"Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355333,"start_p":0.14814814814814814}]}</script><script type="module" src="app/board.mjs"></script></body></html>
