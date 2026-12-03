@@ -13,7 +13,7 @@ import { createChain } from "../lib/chain.mjs";
 import * as pm from "../lib/pmamm.mjs";
 import * as tp from "../lib/tradeplan.mjs";
 import { checkSigned, unsignedWire } from "../lib/walletsign.mjs";
-import { askFaucet, nextAsk, SOL_FAUCET } from "../lib/faucet.mjs";
+import { askFaucet, nextAsk, probeFaucet, FAUCET, SOL_FAUCET } from "../lib/faucet.mjs";
 import { watchWallets, walletLook, connect, disconnect, signWire, walletWhy, openInWallet, onAccountChange } from "./wallets.mjs";
 
 const DATA = JSON.parse(document.getElementById("rug-odds-data")?.textContent || "{}");
@@ -72,6 +72,8 @@ function paintLive(m) {
     fill(now, pct(m.live.price), " ", h("small", { class: "live" }, "live"));
     const k = now.closest("div")?.previousElementSibling; if (k && m.status === "open") k.textContent = "Market odds now";
   }
+  const big = card.querySelector("[data-live=big]");
+  if (big && m.live.price != null && m.status === "open") { big.textContent = pct(m.live.price, 0); const tag = card.querySelector("[data-live=tag]"); if (tag) tag.hidden = false; }
   const meter = card.querySelector(".meter");
   if (meter && m.live.price != null) { meter.style.setProperty("--p", (m.live.price * 100).toFixed(1)); meter.setAttribute("aria-valuenow", (m.live.price * 100).toFixed(0)); const lab = meter.querySelector("[data-yes]"); if (lab) lab.textContent = `YES ${pct(m.live.price, 0)}`; const nl = meter.querySelector("[data-no]"); if (nl) nl.textContent = `NO ${pct(1 - m.live.price, 0)}`; }
 }
@@ -250,28 +252,28 @@ function lostSaid(e, word, nothing) {
 
 // ---- a trade panel ----------------------------------------------------------------------------------------------------
 function panelFor(m, root) {
-  const ui = { side: "yes", amount: 25, quote: null, quoting: 0, busy: false, held: null };
+  // No side is picked until the visitor taps YES or NO; the tap opens the amount and the quote under the two buttons.
+  const ui = { side: null, amount: 25, quote: null, quoting: 0, busy: false, held: null };
   const status = h("div", { class: "status", role: "status", "aria-live": "polite" });
   const quoteEl = h("div", { class: "quote" });
+  const bodyId = `tb-${m.address}`;
   const amount = h("input", { type: "number", inputmode: "decimal", min: tp.TRADE_BOUNDS[0], max: tp.TRADE_BOUNDS[1], step: "any", value: ui.amount, "aria-label": "Amount in mUSDC", id: `amt-${m.address}` });
-  const sideBtn = (side) => h("button", { type: "button", class: `side ${side}`, "aria-pressed": side === ui.side ? "true" : "false", onclick: () => { ui.side = side; paint(); requote(); } },
-    h("b", {}, side === "yes" ? "YES" : "NO"), h("span", {}, side === "yes" ? (m.rule === "path" ? "it falls 90%" : "it loses most") : "it holds"), h("i", { "data-c": side }));
+  const sideBtn = (side) => h("button", { type: "button", class: `side ${side}`, "aria-pressed": "false", "aria-expanded": "false", "aria-controls": bodyId, onclick: () => { ui.side = ui.side === side ? null : side; ui.quote = null; paint(); requote(); } },
+    h("b", {}, side === "yes" ? "YES" : "NO"), h("span", {}, side === "yes" ? (m.rule === "path" ? "it crashes" : "it loses most") : "it holds"), h("i", { "data-c": side }));
   const yesB = sideBtn("yes"), noB = sideBtn("no");
   const chips = h("span", { class: "chips" }, [5, 25, 100].map((v) => h("button", { type: "button", class: "chip", onclick: () => { amount.value = v; ui.amount = v; paint(); requote(); } }, `${v}`)));
-  const go = h("button", { type: "button", class: "btn primary go", onclick: () => act() });
-  const head = h("b", {}, "Take a side");
+  const go = h("button", { type: "button", class: "btn go", onclick: () => act() });
   const holdings = h("div", { class: "holdings muted" });
+  const warn = h("p", { class: "bad", hidden: true }, "Already decided YES by its rule, so a NO share here can only pay nothing.");
+  const amtRow = h("label", { class: "amt", for: `amt-${m.address}` }, h("span", {}, "Amount"), h("span", { class: "field" }, amount, h("em", {}, "mUSDC")), chips);
+  const body = h("div", { class: "tbody", id: bodyId, hidden: true }, warn, amtRow, quoteEl, go);
   amount.addEventListener("input", () => { ui.amount = Number(amount.value); paint(); requote(); });
-  fill(root,
-    h("div", { class: "trade-h" }, head, h("span", { class: "muted" }, "with free devnet play money")),
-    h("div", { class: "sides" }, yesB, noB),
-    h("label", { class: "amt", for: `amt-${m.address}` }, h("span", {}, "Amount"), h("span", { class: "field" }, amount, h("em", {}, "mUSDC")), chips),
-    quoteEl, go, status, holdings);
+  fill(root, h("div", { class: "sides" }, yesB, noB), body, status, holdings);
 
   let timer = null;
   function requote() { clearTimeout(timer); ui.quote = null; timer = setTimeout(quote, 350); paint(); }
   async function quote() {
-    if (!state.owner || !m.live?.market || m.live.resolved || ui.busy) return;
+    if (!ui.side || !state.owner || !m.live?.market || m.live.resolved || ui.busy) return;
     let checked; try { checked = tp.checkTrade({ side: ui.side, amount: ui.amount }); } catch (e) { ui.quote = { stop: e }; paint(); return; }
     const n = ++ui.quoting;
     try {
@@ -290,6 +292,7 @@ function panelFor(m, root) {
   async function act() {
     if (!state.owner) return chooser();
     if (m.live?.resolved) return collect();
+    if (!ui.side) return;
     const stop = ui.quote?.stop;
     if (stop?.kind === "no-sol") { window.open(SOL_FAUCET.url, "_blank", "noopener"); return; }
     if (stop?.kind === "no-money") return getMoney();
@@ -351,28 +354,36 @@ function panelFor(m, root) {
   function say(what, tone = "") { status.className = `status ${tone}`; fill(status, what); }
 
   function paint() {
-    const live = m.live, p = live?.price;
-    yesB.setAttribute("aria-pressed", String(ui.side === "yes")); noB.setAttribute("aria-pressed", String(ui.side === "no"));
+    const live = m.live, p = live?.price ?? m.price ?? m.start_p;
+    for (const [btn, side] of [[yesB, "yes"], [noB, "no"]]) { btn.setAttribute("aria-pressed", String(ui.side === side)); btn.setAttribute("aria-expanded", String(ui.side === side)); }
     yesB.querySelector("i").textContent = cents(p); noB.querySelector("i").textContent = p == null ? "?" : cents(1 - p);
     const closed = live?.resolved || (live?.market && Date.now() / 1000 >= Number(live.market.endTs));
+    const held = ui.held && (ui.held.yes || ui.held.no);
+    // Once a market stops trading, the card's own lines say why; this part shows only what a visitor can still do here.
+    root.hidden = !!closed && !(live?.resolved && state.owner && held);
     root.classList.toggle("over", !!(closed || live?.missing));
-    head.textContent = live?.resolved ? `Settled ${String(live.won ?? "").toUpperCase()}`.trim() : closed || live?.missing ? "Trading has closed" : "Take a side";
+    body.hidden = !(ui.side || closed || live?.missing);
+    warn.hidden = !(m.decided === "yes" && ui.side === "no" && !closed);
+    amtRow.hidden = !!(closed || live?.missing);
     for (const el of [yesB, noB, amount, ...chips.children]) el.disabled = !!closed || ui.busy;
     go.disabled = ui.busy;
+    go.className = `btn go ${live?.resolved ? "primary" : ui.side ?? ""}`;
     const usd = Number(ui.amount);
-    holdings.textContent = ui.held && (ui.held.yes || ui.held.no) ? `You hold ${num(ui.held.yes)} YES and ${num(ui.held.no)} NO in this market.` : "";
+    holdings.textContent = held ? `You hold ${num(ui.held.yes)} YES and ${num(ui.held.no)} NO in this market.` : "";
     if (live?.missing) { fill(quoteEl, h("p", { class: "muted" }, "This market isn't on devnet any more.")); go.hidden = true; return; }
     if (live?.resolved) {
       const won = live.won, mine = ui.held ? ui.held[won] : 0;
-      fill(quoteEl, h("p", {}, `Each ${won.toUpperCase()} share pays 1 mUSDC; ${won === "yes" ? "NO" : "YES"} pays nothing.`));
-      go.hidden = !state.owner || !(ui.held && (ui.held.yes || ui.held.no));
+      fill(quoteEl, h("p", {}, `Settled ${won.toUpperCase()}: each ${won.toUpperCase()} share pays 1 mUSDC, and ${won === "yes" ? "NO" : "YES"} pays nothing.`));
+      go.hidden = !state.owner || !held;
       go.textContent = mine ? `Collect ${num(mine)} mUSDC` : "Clear out my shares";
       return;
     }
-    if (closed) { fill(quoteEl, h("p", { class: "muted" }, "The window is over, so this market takes no more trades. It settles by its rule once the last price candle closes.")); go.hidden = true; return; }
+    if (closed) { go.hidden = true; return; }
+    if (!ui.side) return;
     go.hidden = false;
+    const S = ui.side.toUpperCase();
     if (!state.owner) {
-      fill(quoteEl, h("p", { class: "muted" }, p == null ? "Connect a wallet to see exactly what you'd get." : `${ui.side.toUpperCase()} costs about ${cents(ui.side === "yes" ? p : 1 - p)} a share now. Connect a wallet to see exactly what you'd get.`));
+      fill(quoteEl, h("p", { class: "muted" }, p == null ? "Connect a wallet to see exactly what you'd get." : `${S} costs about ${cents(ui.side === "yes" ? p : 1 - p)} a share now and pays 1 if you're right. Connect a devnet wallet to see exactly what you'd get.`));
       go.textContent = state.wallets.length ? "Connect wallet" : "How to connect"; return;
     }
     if (state.devnet === false) { fill(quoteEl, h("p", { class: "bad" }, "Trading is off: this page couldn't confirm it's on devnet.")); go.disabled = true; go.textContent = "Trading is off"; return; }
@@ -384,11 +395,10 @@ function panelFor(m, root) {
       go.textContent = fix ?? "Can't trade this"; go.disabled = !fix || ui.busy; return;
     }
     const q = ui.quote?.q;
-    if (!q) { fill(quoteEl, h("p", { class: "muted" }, Number.isFinite(usd) && usd >= 1 ? "Asking devnet what you'd get…" : `Enter ${tp.TRADE_BOUNDS[0]} to ${num(tp.TRADE_BOUNDS[1], 0)} mUSDC.`)); go.textContent = `Buy ${ui.side.toUpperCase()}`; go.disabled = true; return; }
-    const S = q.side.toUpperCase();
+    if (!q) { fill(quoteEl, h("p", { class: "muted" }, Number.isFinite(usd) && usd >= 1 ? "Asking devnet what you'd get…" : `Enter ${tp.TRADE_BOUNDS[0]} to ${num(tp.TRADE_BOUNDS[1], 0)} mUSDC.`)); go.textContent = `Buy ${S}`; go.disabled = true; return; }
     fill(quoteEl,
       h("p", { class: "big" }, `${num(q.shares)} ${S} shares for ${num(q.paid)} mUSDC`),
-      h("p", {}, `If it ${q.side === "yes" ? (m.rule === "path" ? "falls 90%" : "loses most") : "holds"}, they pay `, h("b", {}, `${num(q.pays_if_right)} mUSDC`), ` (${num(q.pays_if_right - q.paid)} more than you put in). If not, they pay nothing.`),
+      h("p", {}, `If it ${q.side === "yes" ? (m.rule === "path" ? "crashes 90%" : "loses most") : "holds"}, they pay `, h("b", {}, `${num(q.pays_if_right)} mUSDC`), ` (${num(q.pays_if_right - q.paid)} more than you put in). If not, they pay nothing.`),
       h("p", { class: "muted small" }, `${cents(q.avg_price)} a share on average${q.price_before != null && q.price_after != null ? `; YES moves ${pct(q.price_before)} → ${pct(q.price_after)}` : ""}. Fee ${q.fee_pct}%. Price limit: at least ${num(q.min_shares)} shares, or nothing trades.`));
     go.textContent = `Buy ${S} for ${num(q.paid)} mUSDC`;
   }
@@ -415,14 +425,61 @@ const signer = (instructions) => async (msg) => {
   return { wire: c.wire, signature: c.signature };
 };
 
-// ---- countdowns ------------------------------------------------------------------------------------------------------
+// ---- countdowns, and how old the phone's last publish is --------------------------------------------------------------
+const agoText = (ms) => { const min = Math.floor(ms / 6e4); return min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.floor(min / 60)} h ago` : `${Math.floor(min / 1440)} days ago`; };
+// The phone publishes after each hourly pass; past this, a visitor should know the charts stopped there.
+const STALE_MS = 3 * 3.6e6;
+function freshness() {
+  const made = Date.parse(DATA.made_at ?? "");
+  if (!Number.isFinite(made)) return;
+  const ago = Math.max(0, Date.now() - made);
+  for (const el of document.querySelectorAll("[data-made]")) el.textContent = `updated ${agoText(ago)}`;
+  for (const el of document.querySelectorAll("[data-at]")) { const t = Date.parse(el.dataset.at); if (Number.isFinite(t)) el.textContent = agoText(Math.max(0, Date.now() - t)); }
+  const note = document.querySelector("[data-stale]");
+  if (!note) return;
+  const open = [...state.markets.values()].some((m) => m.status === "open" || m.status === "ended");
+  note.hidden = !(open && ago > STALE_MS);
+  if (!note.hidden) note.textContent = `The phone that runs these markets last published ${agoText(ago)}, so the charts and token moves below stop there. Odds marked LIVE are read from devnet now.`;
+}
 function tick() {
+  freshness();
   for (const el of document.querySelectorAll("[data-ends]")) {
     const left = Number(el.dataset.ends) * 1000 - Date.now();
-    if (left <= 0) { el.textContent = "window over"; continue; }
+    if (left <= 0) { const chip = el.closest(".st"); if (chip) { chip.className = "st wait"; chip.textContent = "Settling"; } else el.textContent = "window over"; continue; }
     const hrs = Math.floor(left / 3.6e6), min = Math.floor((left % 3.6e6) / 6e4);
-    el.textContent = hrs >= 48 ? `ends in ${Math.round(hrs / 24)} days` : hrs ? `ends in ${hrs} h ${min} min` : `ends in ${min} min`;
+    el.textContent = hrs >= 48 ? `${Math.round(hrs / 24)} days left` : hrs ? `${hrs}h ${min}m left` : `${min}m left`;
   }
+}
+// Each market's end time in the visitor's own time zone ("Thu 9:36 PM CST"), with the UTC time on hover.
+function localTimes() {
+  for (const el of document.querySelectorAll("time[data-local]")) {
+    const t = new Date(el.getAttribute("datetime"));
+    if (!Number.isFinite(t.getTime())) continue;
+    el.title = el.textContent;
+    const soon = Math.abs(t - Date.now()) < 6 * 864e5;
+    try { el.textContent = t.toLocaleString([], soon ? { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" } : { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).replace(",", ""); } catch {}
+  }
+}
+
+// ---- the page check (#check) -------------------------------------------------------------------------------------------
+// Opening the board at #check shows, in words, whether this browser reaches the two services the board talks to:
+// Solana devnet (the live odds, trades) and PREDICT's faucet (play money). It sends nothing that could change anything.
+async function pageCheck() {
+  const list = h("ul");
+  const box = h("section", { class: "check", id: "check", "aria-live": "polite" }, h("h2", {}, "Page check"),
+    h("p", { class: "muted" }, "What this browser can reach, read just now. Nothing here changes anything: the faucet is asked with no wallet in the request, so it can't send anything."), list);
+  document.querySelector("footer")?.before(box);
+  box.scrollIntoView({ block: "start" });
+  const line = (label, text, good) => list.append(h("li", {}, h("b", {}, `${label}: `), h("span", { class: good == null ? "" : good ? "good" : "bad" }, text)));
+  line("When", `${new Date().toISOString().replace("T", " ").slice(0, 16)} UTC, from ${location.host}`);
+  try { const slot = await rpc.call("getSlot", [{ commitment: "confirmed" }]); line("Solana devnet", `answers this page (slot ${slot})`, true); }
+  catch (e) { line("Solana devnet", `didn't answer this page (${plain(e.message ?? e)})`, false); }
+  const said = (r) => (r.said ? `; it said: ${r.said}` : "");
+  const json = await probeFaucet({ fetchImpl: (u, i) => fetch(u, i) });
+  line(`${FAUCET.name}, as the board asks it`, json.answered ? `answers this page (HTTP ${json.status} to a request with no wallet${said(json)})` : `doesn't answer this page: ${json.why}. Browsers block a request like this when the other site doesn't allow pages on other sites to make it.`, json.answered);
+  const text = await probeFaucet({ fetchImpl: (u, i) => fetch(u, i), plainText: true });
+  line(`${FAUCET.name}, as plain text`, text.answered ? `answers this page (HTTP ${text.status}${said(text)})` : `doesn't answer this page: ${text.why}.`, text.answered);
+  line("Wallets in this browser", state.wallets.length ? state.wallets.map((w) => w.name).join(", ") : "none found (a wallet app's own browser, or an extension, adds one)", state.wallets.length ? true : null);
 }
 
 // ---- start --------------------------------------------------------------------------------------------------------------
@@ -448,7 +505,8 @@ function start() {
     if (!state.owner && last) { const w = ws.find((x) => x.name === last); if (w) useWallet(w, { silent: true }); }
   });
   paintBar();
-  tick(); setInterval(tick, 30_000);
+  localTimes(); tick(); setInterval(tick, 30_000);
+  if (location.hash === "#check") pageCheck();
   readAll();
   setInterval(() => { if (document.visibilityState === "visible" && !offline()) { readAll(); if (state.owner) refreshWallet(); } }, 45_000);
   // The browser's own word on the signal: say it at once, and catch up as soon as it's back.

@@ -1,218 +1,465 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.devnet.solana.com https://pm-amm-devnet.vercel.app; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
-<title>Rug Odds</title><meta name="description" content="Prediction markets on whether a new Solana token falls 90%, priced from measured base rates and settled by a stated rule.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.devnet.solana.com https://pm-amm-devnet.vercel.app; base-uri 'none'; form-action 'none'"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#0a0e16"><meta name="referrer" content="no-referrer">
+<title>Rug Odds</title><meta name="description" content="Play-money prediction markets on whether a brand-new Solana token crashes 90%, priced from what tokens its age actually did and settled by a public rule.">
 <style>
-:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#5d5b55;--line:#e2dfd6;--panel:#f2f0ea;--panel2:#ebe8df;--good:#1f6b3a;--bad:#a12b1f;--warn:#8a5a00;--link:#1b4f8a;--s1:#257de0;--s2:#f47230;--s3:#00b894;--accent:#5b3fd1}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151514;--fg:#ecebe6;--muted:#a6a39b;--line:#34332f;--panel:#1f1e1c;--panel2:#272623;--good:#6fc58f;--bad:#f08a7e;--warn:#e0b25c;--link:#8fb8ea;--s1:#338ced;--s2:#e76624;--s3:#00a888;--accent:#a493f2}}
-:root[data-theme="dark"]{--bg:#151514;--fg:#ecebe6;--muted:#a6a39b;--line:#34332f;--panel:#1f1e1c;--panel2:#272623;--good:#6fc58f;--bad:#f08a7e;--warn:#e0b25c;--link:#8fb8ea;--s1:#338ced;--s2:#e76624;--s3:#00a888;--accent:#a493f2}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
-a{color:var(--link)}h2{font-size:1.25rem;margin:2.2em 0 .5em;padding-top:.8em;border-top:1px solid var(--line)}h3{font-size:1rem;margin:1.2em 0 .3em}
-p{margin:.45em 0}.muted,small{color:var(--muted)}code{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
-.hero{padding:8px 0 4px}.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.hero h1{font-size:2.3rem;line-height:1.1;margin:.15em 0 .25em;letter-spacing:-.01em}.hero h1 span{color:var(--accent)}
-.lede{font-size:1.08rem;max-width:44em}.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--panel2);color:var(--muted);margin-right:6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:1.2em 0}
-.tile{background:var(--panel);border-radius:12px;padding:12px 14px}.tile .n{font-size:1.8rem;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}.tile .l{font-size:.82rem;color:var(--muted)}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:1em 0}
-.how div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}.how b{display:block;margin-bottom:.2em}.how .step{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:.06em}
-.card{background:var(--panel);border-radius:14px;padding:14px 16px;margin:12px 0}
-.card .top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
-.card h3{margin:0;font-size:1.05rem}.badge{font-size:.78rem;font-weight:650;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
-.b-open{color:var(--link)}.b-wait{color:var(--warn)}.b-yes{color:var(--bad)}.b-no{color:var(--good)}.b-closed{color:var(--muted)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 14px;margin:.7em 0 .4em}
-.facts div{min-width:0}.facts .k{font-size:.75rem;color:var(--muted)}.facts .v{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:.6em 0}
-.chart{background:var(--bg);border-radius:10px;padding:8px 10px}.chart .t{font-size:.78rem;color:var(--muted);margin-bottom:2px}
-svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font:11px system-ui,sans-serif}svg .grid{stroke:var(--line);stroke-width:1}
-svg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .lim{stroke:var(--bad);stroke-width:1;stroke-dasharray:3 3}svg .one{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
-svg .dot{stroke:var(--bg);stroke-width:2}svg .hit{fill:transparent}svg .hit:hover+.tip,svg g.pt:hover .tip{opacity:1}svg .tip{opacity:0;pointer-events:none}
-details{margin:.4em 0}summary{cursor:pointer;color:var(--link);font-size:.9rem}pre{background:var(--bg);padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:.3em 0}
-.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.9rem;min-width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{font-weight:600;font-size:.8rem;color:var(--muted)}
-.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-.bar{height:10px;border-radius:5px;background:var(--panel2);position:relative;min-width:120px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
-.range{position:relative;height:16px;min-width:110px}.range::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--line)}.basis td{white-space:normal;vertical-align:top}.basis td:first-child{white-space:nowrap}.range .r{position:absolute;top:6px;height:4px;border-radius:2px;opacity:.45}.range .m{position:absolute;top:2px;width:3px;height:12px;border-radius:2px;margin-left:-1px}
-.score{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;max-width:560px;margin:.6em 0}.score .bar{min-width:0}
-.ev{border-left:3px solid var(--line);padding-left:10px;margin:.5em 0}.why{color:var(--warn)}
-footer{margin-top:3em;color:var(--muted);font-size:.85rem}
-.q{font-size:1.12rem;line-height:1.3;margin:0}.sub{font-size:.8rem;color:var(--muted);margin:.15em 0 0;overflow-wrap:anywhere}
-.meter{margin:.8em 0 .2em}.meter .mt{display:flex;justify-content:space-between;font-size:.82rem;font-weight:650;font-variant-numeric:tabular-nums}.meter .mt span:first-child{color:var(--bad)}.meter .mt span:last-child{color:var(--good)}
-.meter .track{height:8px;border-radius:4px;background:var(--good);opacity:.9;overflow:hidden;margin-top:3px}.meter .track i{display:block;height:100%;width:calc(var(--p,50) * 1%);background:var(--bad);border-right:2px solid var(--panel);transition:width .4s}
-.meter .start{position:relative;height:0}.when{font-size:.82rem;color:var(--muted);white-space:nowrap}
-small.live{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--good);border:1px solid currentColor;border-radius:99px;padding:0 6px;vertical-align:2px}
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:1em 0;padding:0;list-style:none}
-.steps li{background:var(--panel);border-radius:12px;padding:12px 14px 12px 46px;position:relative}.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--bg);font-weight:700;font-size:.8rem;display:grid;place-items:center}.steps b{display:block}
-.explain{background:var(--panel);border-left:3px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 14px;margin:1em 0;max-width:46em}
-.wbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-.wbar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:52px;position:relative}
-.wbar .brand{font-weight:750;letter-spacing:-.01em;margin-right:auto;text-decoration:none;color:var(--fg)}.wbar .brand span{color:var(--accent)}
-#walletbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:flex-end}
-#walletbar .who{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:.9rem}#walletbar .who img{border-radius:4px}#walletbar .bal{font-variant-numeric:tabular-nums}
-#walletbar .acts{display:flex;gap:6px}.ph-only{display:none}.menu .mhead{padding:6px 10px 8px;border-bottom:1px solid var(--line);font-size:.88rem}
-.charts>.chart:only-child{max-width:460px}.trade.over .sides,.trade.over .amt,.trade.over .trade-h .muted{display:none}
-.btn{font:inherit;font-size:.9rem;font-weight:600;border-radius:10px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;min-height:40px}
-.btn:hover{border-color:var(--muted)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
-a.btn{display:inline-flex;align-items:center;text-decoration:none}.jump{margin:.2em 0 0;display:flex;gap:8px;flex-wrap:wrap}html{scroll-padding-top:72px}.btn.quiet{background:none;border-color:transparent;color:var(--muted)}.btn:disabled{opacity:.55;cursor:default}
-.btn:focus-visible,.side:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.menu{position:absolute;right:16px;top:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:4px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
-.menu button{display:flex;gap:8px;align-items:center;font:inherit;background:none;border:0;color:var(--fg);padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}.menu button:hover{background:var(--panel)}
-.netnote{max-width:980px;margin:0 auto;padding:6px 16px;font-size:.88rem}.netnote.down{color:var(--bad)}.netnote.up{color:var(--good)}
-.toast{flex-basis:100%;font-size:.88rem;background:var(--panel);border-radius:8px;padding:6px 10px;text-align:left}.toast.bad,.bad{color:var(--bad)}.good{color:var(--good)}
-.help{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:1em 0}.help h3{margin-top:0}
-.trade{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:.8em 0}
-.trade-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px}.trade-h .muted{font-size:.85rem}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.side{font:inherit;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 8px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;min-height:56px}
-.side b{font-size:1rem}.side span{grid-row:2;font-size:.8rem;color:var(--muted)}.side i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
-.side.yes[aria-pressed=true]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}.side.yes b,.side.yes i{color:var(--bad)}
-.side.no[aria-pressed=true]{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--panel))}.side.no b,.side.no i{color:var(--good)}
-.amt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 4px}.amt>span:first-child{font-size:.85rem;color:var(--muted)}
-.field{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px}.field input{font:inherit;font-weight:600;width:6.5em;border:0;background:none;color:var(--fg);padding:8px 0;min-height:40px}.field em{font-style:normal;color:var(--muted);font-size:.85rem}
-.chips{display:inline-flex;gap:6px}.chip{font:inherit;font-size:.85rem;border:1px solid var(--line);background:none;color:var(--fg);border-radius:99px;padding:5px 12px;cursor:pointer;min-height:34px}
-.quote{margin:8px 0;min-height:2.5em}.quote p{margin:.2em 0}.quote .big{font-weight:650;font-size:1.02rem}.quote .small{font-size:.82rem}
-.go{width:100%;min-height:46px;font-size:1rem}.status{font-size:.9rem;margin-top:8px}.status:empty{display:none}.holdings{font-size:.85rem;margin-top:6px}.holdings:empty{display:none}
+:root{color-scheme:dark;--bg:#0a0e16;--panel:#111827;--raised:#172033;--panel2:#1c2639;--line:#243049;--line2:#34415c;--fg:#e8ecf3;--soft:#c5ccd8;--muted:#939db0;--yes:#fb7185;--no:#34d399;--warn:#fbbf24;--accent:#a78bfa;--link:#9cb8ff;--good:var(--no);--bad:var(--yes);--s1:#60a5fa;--s2:#f59e0b;--s3:#2dd4bf}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--bg);scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:radial-gradient(110% 460px at 50% -140px,#1b2745 0%,transparent 75%) no-repeat,var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 64px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h2{font-size:1.3rem;letter-spacing:-.01em;margin:0}h3{font-size:1rem;margin:1.1em 0 .3em}
+p{margin:.45em 0}.muted,small{color:var(--muted)}
+code{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 html:not(.js) .needs-js{display:none}
-@media (max-width:520px){.hero h1{font-size:1.8rem}.tile .n{font-size:1.5rem}.wbar .in{padding:6px 12px;flex-wrap:nowrap}.btn{padding:7px 11px}#walletbar .who{font-size:.84rem}
-.ph-hide{display:none!important}.ph-only{display:inline-flex}#walletbar{flex-wrap:nowrap}.menu{right:12px}
-.steps{gap:6px}.steps li{padding:9px 12px 9px 42px;font-size:.92rem}.steps li::before{left:12px;top:10px}}
-</style></head><body><header class="wbar"><div class="in"><a class="brand" href="#top">Rug <span>Odds</span></a><div id="walletbar"><noscript><span class="muted">Turn on JavaScript to trade here; the markets below read fine without it.</span></noscript></div></div></header><main>
-<section class="hero" id="top"><div class="eyebrow">Solana devnet · play money only</div>
-<h1>Rug <span>Odds</span></h1>
-<p class="lede">About to buy a Solana token that's only hours old? <b>See how often tokens that young fall 90%</b>, and a live market on whether this one will. Take a side with free play money.</p>
-<p class="explain">Each market asks one yes-or-no question. A <b>YES</b> share pays 1 mUSDC if the token falls 90% in the window; a <b>NO</b> share pays 1 mUSDC if it doesn't. So the price of YES is the market's odds: 62¢ means 62%.</p>
-<ol class="steps needs-js">
-<li><b>Connect a wallet set to devnet</b>Phantom, Solflare, Backpack or any Solana wallet.</li>
-<li><b>Get free play money</b>One tap asks PREDICT's devnet faucet for 1,000 mUSDC. Fees take a little devnet SOL: <a href="https://faucet.solana.com/" target="_blank" rel="noopener noreferrer">faucet.solana.com</a> gives it free.</li>
-<li><b>Pick YES or NO on a market</b>Your wallet shows the trade before you approve it.</li>
-</ol>
-<p class="jump"><a class="btn" href="#markets">See the markets</a> <a class="btn quiet" href="#how">How a market works</a></p>
+.sec{margin-top:44px}.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;margin-bottom:14px}.sechead .meta{font-size:.85rem;color:var(--muted)}
+.stale{font-size:.85rem;color:var(--warn);margin:-4px 0 12px}
+.hero{padding:28px 0 4px;max-width:760px}
+.net{display:inline-flex;align-items:center;gap:7px;font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 11px}
+.net i,.st.live i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}.net i{background:var(--no);box-shadow:0 0 0 3px color-mix(in srgb,var(--no) 22%,transparent)}
+.hero h1{font-size:2.7rem;line-height:1.04;letter-spacing:-.035em;margin:.38em 0 .28em;font-weight:800}.hero h1 em{font-style:normal;color:var(--yes)}
+.lede{font-size:1.06rem;color:var(--soft);max-width:36em;margin:0}.lede b.y{color:var(--yes)}.lede b.n{color:var(--no)}
+.ticket{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 0;max-width:500px}
+.tk{border-radius:14px;padding:11px 14px;border:1px solid}.tk b{display:block;font-size:1.4rem;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.2}.tk span{font-size:.84rem;color:var(--soft)}
+.tk.yes{border-color:color-mix(in srgb,var(--yes) 40%,transparent);background:color-mix(in srgb,var(--yes) 9%,var(--panel))}.tk.yes b{color:var(--yes)}
+.tk.no{border-color:color-mix(in srgb,var(--no) 38%,transparent);background:color-mix(in srgb,var(--no) 7%,var(--panel))}.tk.no b{color:var(--no)}
+.tk-cap{font-size:.88rem;color:var(--muted);margin:10px 0 0;max-width:500px}.tk-cap b{color:var(--fg);font-weight:600}
+.steps{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;margin:20px 0 0;counter-reset:s;font-size:.92rem;color:var(--soft)}
+.steps li{display:flex;align-items:center;gap:9px}.steps li::before{counter-increment:s;content:counter(s);width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--raised);border:1px solid var(--line2);color:var(--fg)}
+.fees{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.card{background:linear-gradient(180deg,var(--raised),var(--panel) 150px);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 20px 40px -30px #000;min-width:0}
+.card.mk{display:flex;flex-direction:column}.card.mk>.grow{flex:1 0 2px}
+.mk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 12px;font-size:.78rem;color:var(--muted)}
+.mk-h{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;flex:none;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:.9rem;letter-spacing:.03em;color:hsl(var(--h) 90% 86%);background:linear-gradient(135deg,hsl(var(--h) 52% 33%),hsl(var(--h) 58% 21%));border:1px solid hsl(var(--h) 45% 40%)}
+.mk-t{min-width:0;flex:1}.mk-t h3{margin:0;font-size:1.2rem;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}.mk-t p{margin:1px 0 0;font-size:.82rem;color:var(--muted)}
+.st{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 55%,transparent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st.live{color:var(--link)}.st.hit,.st.won-yes{color:var(--yes)}.st.won-no{color:var(--no)}.st.wait{color:var(--warn)}
+.odds{display:flex;align-items:flex-end;gap:12px;margin:16px 0 0}
+.odds .big{font-size:2.75rem;font-weight:800;line-height:.92;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.odds .cap{font-size:.84rem;color:var(--muted);line-height:1.35;padding-bottom:2px}.odds .cap b{color:var(--soft);font-weight:600}
+small.live{display:inline-block;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--link);border:1px solid currentColor;border-radius:99px;padding:0 6px;margin-left:6px;vertical-align:2px}
+.gauge{margin:16px 0 0;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:14px;padding:11px 14px 8px}
+.g-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem;color:var(--muted)}.g-top b{font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--fg)}
+.g-track{position:relative;height:8px;border-radius:99px;background:var(--line);margin:12px 0 6px}
+.g-zone{position:absolute;left:90%;right:0;top:0;bottom:0;border-radius:0 99px 99px 0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--yes) 75%,transparent) 0 2px,transparent 2px 5px)}
+.g-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--muted)}
+.g-line{position:absolute;left:90%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--yes);border-radius:1px}
+.g-dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--fg);border:3px solid var(--panel)}
+.g-lab{position:relative;height:1.35em;font-size:.7rem;color:var(--muted)}.g-lab span{position:absolute;top:0;left:0;white-space:nowrap}.g-lab .l90{left:90%;transform:translateX(-50%);color:var(--yes);font-weight:700}
+.gauge.up .g-top b{color:var(--no)}.gauge.low .g-fill{background:linear-gradient(90deg,var(--line2),var(--muted))}
+.gauge.mid .g-fill{background:linear-gradient(90deg,var(--line2),var(--warn))}.gauge.mid .g-top b{color:var(--warn)}
+.gauge.hit .g-fill{background:linear-gradient(90deg,var(--warn),var(--yes))}.gauge.hit .g-top b{color:var(--yes)}.gauge.none .g-dot{display:none}.gauge.none .g-top b{font-size:.84rem;font-weight:600}
+.note{border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:.87rem;line-height:1.45;color:var(--soft);border:1px solid var(--line);background:var(--panel)}
+.note.hit{background:color-mix(in srgb,var(--yes) 11%,var(--panel));border-color:color-mix(in srgb,var(--yes) 35%,transparent)}.note.hit b{color:var(--yes)}
+.note.soon,.note.wait{background:color-mix(in srgb,var(--warn) 9%,var(--panel));border-color:color-mix(in srgb,var(--warn) 30%,transparent)}.note.soon b,.note.wait b{color:var(--warn)}
+.note.won-yes b{color:var(--yes)}.note.won-no b{color:var(--no)}
+.meter{margin:14px 0 0}.meter .mt{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums}.meter .mt span:first-child{color:var(--yes)}.meter .mt span:last-child{color:var(--no)}
+.meter .track{height:6px;border-radius:99px;background:var(--no);overflow:hidden;margin-top:5px}.meter .track i{display:block;height:100%;width:calc(var(--p,50) * 1%);background:var(--yes);border-right:2px solid var(--panel)}
+.js .board .meter{display:none}
+.trade{margin-top:14px}.trade[hidden]{display:none}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{font:inherit;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 8px;padding:9px 13px;border-radius:14px;border:1px solid;cursor:pointer;min-height:58px;color:var(--fg);transition:background .15s,box-shadow .15s}
+.side b{font-size:.98rem;letter-spacing:.03em}.side span{grid-row:2;font-size:.76rem;color:var(--soft)}.side i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.side.yes{border-color:color-mix(in srgb,var(--yes) 45%,transparent);background:color-mix(in srgb,var(--yes) 10%,var(--panel))}.side.yes b,.side.yes i{color:var(--yes)}
+.side.no{border-color:color-mix(in srgb,var(--no) 40%,transparent);background:color-mix(in srgb,var(--no) 8%,var(--panel))}.side.no b,.side.no i{color:var(--no)}
+.side.yes:hover,.side.yes[aria-pressed=true]{background:color-mix(in srgb,var(--yes) 22%,var(--panel))}.side.yes[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--yes)}
+.side.no:hover,.side.no[aria-pressed=true]{background:color-mix(in srgb,var(--no) 18%,var(--panel))}.side.no[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--no)}
+.side:disabled{opacity:.5;cursor:default}
+.tbody{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}.tbody[hidden]{display:none}.trade.over .sides{display:none}.trade.over .tbody{border:0;margin:0;padding:0}
+.amt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 4px}.amt>span:first-child{font-size:.84rem;color:var(--muted)}
+.field{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:var(--bg);padding:0 10px}.field input{font:inherit;font-weight:700;width:5.5em;border:0;background:none;color:var(--fg);padding:8px 0;min-height:40px}.field em{font-style:normal;color:var(--muted);font-size:.84rem}
+.chips{display:inline-flex;gap:6px}.chip{font:inherit;font-size:.84rem;border:1px solid var(--line2);background:none;color:var(--fg);border-radius:99px;padding:5px 12px;cursor:pointer;min-height:34px}.chip:hover{background:var(--raised)}
+.quote{margin:8px 0;min-height:2.4em;font-size:.9rem}.quote p{margin:.2em 0}.quote .big{font-weight:700;font-size:1.02rem}.quote .small{font-size:.8rem}
+.go{width:100%;min-height:48px;font-size:1rem;font-weight:700;border-radius:12px}.btn.go.yes{background:var(--yes);border-color:var(--yes);color:#2b0710}.btn.go.no{background:var(--no);border-color:var(--no);color:#032519}
+.status{font-size:.88rem;margin-top:10px}.status:empty{display:none}.holdings{font-size:.82rem;margin-top:8px}.holdings:empty{display:none}
+details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}
+details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.more>summary{display:flex;align-items:center;justify-content:space-between;font-size:.86rem;font-weight:600;color:var(--muted);padding:4px 0}details.more>summary:hover{color:var(--fg)}
+details.more>summary::after,.proof>details>summary::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 3px;flex:none;color:var(--muted)}
+details.more[open]>summary::after,.proof>details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+details.more details{margin:.5em 0}details.more details>summary{font-size:.85rem;color:var(--link)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:.8em 0 .4em}
+.facts div{min-width:0}.facts .k{font-size:.72rem;color:var(--muted)}.facts .v{font-weight:600;font-size:.92rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.charts{display:grid;grid-template-columns:1fr;gap:10px;margin:.8em 0}
+.chart{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px 5px;margin:0;position:relative}.chart .t{font-size:.76rem;color:var(--muted);margin-bottom:2px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font:11px system-ui,sans-serif}svg .grid{stroke:var(--line);stroke-width:1}
+svg .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}svg .lim{stroke:var(--yes);stroke-width:1;stroke-dasharray:3 3}svg .one{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 3}
+svg .dot{stroke:var(--bg);stroke-width:2}svg .hit{fill:transparent}
+pre{background:var(--bg);border:1px solid var(--line);padding:8px 10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:.3em 0;color:var(--soft)}
+.ev{border-left:3px solid var(--line2);padding-left:10px;margin:.6em 0;font-size:.86rem;color:var(--soft)}.why{color:var(--warn)}.trades{font-size:.86rem}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}.how .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-weight:800;font-size:.82rem;margin-bottom:8px}
+.how b{display:block;margin-bottom:3px}.how p{margin:0;font-size:.9rem;color:var(--muted)}
+.proof{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
+.proof>details{border-top:1px solid var(--line)}.proof>details:first-child{border-top:0}
+.proof>details>summary{display:grid;grid-template-columns:11em 1fr auto auto;gap:4px 14px;align-items:center;padding:14px 16px}.proof>details>summary:hover{background:var(--raised)}
+.proof .lab{color:var(--muted);font-weight:600}.proof .val{color:var(--fg)}
+.tag{font-size:.66rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:3px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap;justify-self:end}.tag.ok{color:var(--no)}.tag.part{color:var(--warn)}.tag.none{color:var(--muted)}.tag.info{color:var(--link)}
+.proof .body{padding:2px 16px 16px;font-size:.92rem;color:var(--soft)}.proof .body p{max-width:60em}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:.88rem;min-width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}th{font-weight:600;font-size:.78rem;color:var(--muted)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.bar{height:8px;border-radius:5px;background:var(--line);position:relative;min-width:120px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.range{position:relative;height:16px;min-width:110px}.range::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--line)}.basis td{white-space:normal;vertical-align:top}.basis td:first-child{white-space:nowrap}.range .r{position:absolute;top:6px;height:4px;border-radius:2px;opacity:.5}.range .m{position:absolute;top:2px;width:3px;height:12px;border-radius:2px;margin-left:-1px}
+.score{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;max-width:560px;margin:.6em 0}.score .bar{min-width:0}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
+.check{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:28px 0 0}.check li{margin:.3em 0}
+.wbar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wbar .in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:56px;position:relative}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.01em;color:var(--fg);margin-right:auto;font-size:1.05rem}.brand:hover{text-decoration:none}.brand svg{flex:none;width:28px;height:28px}
+#walletbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:flex-end}
+#walletbar .who{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:.88rem}#walletbar .who img{border-radius:4px}#walletbar .bal{font-variant-numeric:tabular-nums}
+#walletbar .acts{display:flex;gap:6px}.ph-only{display:none}
+.btn{font:inherit;font-size:.9rem;font-weight:650;border-radius:10px;padding:8px 14px;border:1px solid var(--line2);background:var(--raised);color:var(--fg);cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--muted)}.btn.primary{background:var(--accent);border-color:var(--accent);color:#160d33}.btn.quiet{background:none;border-color:transparent;color:var(--muted)}.btn:disabled{opacity:.55;cursor:default}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn:focus-visible,.side:focus-visible,.chip:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.menu{position:absolute;right:16px;top:100%;background:var(--raised);border:1px solid var(--line2);border-radius:12px;padding:6px;display:grid;gap:4px;min-width:210px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.menu .mhead{padding:6px 10px 8px;border-bottom:1px solid var(--line);font-size:.86rem}
+.menu button{display:flex;gap:8px;align-items:center;font:inherit;background:none;border:0;color:var(--fg);padding:9px 10px;border-radius:8px;cursor:pointer;text-align:left}.menu button:hover{background:var(--panel2)}
+.netnote{max-width:1080px;margin:0 auto;padding:6px 16px;font-size:.86rem}.netnote.down{color:var(--yes)}.netnote.up{color:var(--no)}
+.toast{position:absolute;left:16px;right:16px;top:calc(100% + 6px);font-size:.88rem;background:var(--raised);border:1px solid var(--line2);border-radius:12px;padding:9px 13px;text-align:left;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:640px;margin-left:auto}.toast.bad,.bad{color:var(--yes)}.good{color:var(--no)}
+.help{background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px 16px;margin:18px 0 0;font-size:.92rem}.help h3{margin-top:0}
+@media (min-width:900px){.hero h1{font-size:3.2rem}}
+@media (max-width:520px){.hero{padding-top:20px}.hero h1{font-size:2.15rem}.lede{font-size:1rem}.odds .big{font-size:2.45rem}.steps{gap:8px 14px;font-size:.88rem}.ticket{margin-top:16px}
+.wbar .in{padding:6px 12px;flex-wrap:nowrap}.btn{padding:7px 11px}#walletbar .who{font-size:.82rem}.ph-hide{display:none!important}.ph-only{display:inline-flex}#walletbar{flex-wrap:nowrap}.menu{right:12px}
+.proof>details>summary{grid-template-columns:1fr auto auto;padding:13px 14px}.proof .val{grid-column:1/-1;grid-row:2;font-size:.9rem}.proof .body{padding:2px 14px 14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body class="board"><header class="wbar"><div class="in"><a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x=".5" y=".5" width="25" height="25" rx="7" fill="#1c2639" stroke="#34415c"/><path d="M5 7.5l4.5 3 3-2 3.5 7.5 5 2.5" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 20.5h16" stroke="#fb7185" stroke-width="1.2" stroke-dasharray="2 2" opacity=".75"/></svg>Rug Odds</a><div id="walletbar"><noscript><span class="muted">Turn on JavaScript to trade; the markets read fine without it.</span></noscript></div></div></header><main>
+<section class="hero" id="top"><span class="net"><i></i>Solana devnet · free play money</span>
+<h1>Will it <em>rug</em>?</h1>
+<p class="lede">Each market is one brand-new Solana token. <b class="y">YES</b> wins if it crashes 90% from its price when the market opened, before time runs out. <b class="n">NO</b> wins if it holds.</p>
+<div class="ticket"><div class="tk yes"><b>YES 1¢</b><span>pays 1 if it crashes</span></div><div class="tk no"><b>NO 99¢</b><span>pays 1 if it holds</span></div></div>
+<p class="tk-cap">The price is the odds: <b>YES at 1¢</b> means a 1% chance it crashes.</p>
+<ol class="steps needs-js"><li>Connect a devnet wallet</li><li>Get free play money</li><li>Pick YES or NO</li></ol>
+<p class="fees needs-js">Fees use free devnet SOL from <a href="https://faucet.solana.com/" target="_blank" rel="noopener noreferrer">faucet.solana.com</a>. Nothing here costs real money.</p>
 <section class="help" id="wallethelp" hidden><h3>No Solana wallet in this browser</h3>
 <p><b>On a phone:</b> open this page inside your wallet app, where it can connect: <span data-open-in></span>.</p>
 <p><b>On a computer:</b> add Phantom, Solflare or Backpack to your browser, then reload this page.</p>
 <p><b>Then switch it to devnet</b>, where this play money lives. In Phantom: Settings, Developer Settings, Testnet Mode, Solana Devnet. Nothing here costs real money.</p>
 <p><button type="button" class="btn" data-close>Got it</button></p></section></section>
-<p><span class="pill">devnet: play money only</span><span class="pill">updated 2026-12-03 05:56 UTC</span><span class="pill">not advice</span></p>
-<div class="tiles"><div class="tile"><div class="n">3</div><div class="l">markets opened on devnet</div></div><div class="tile"><div class="n">3</div><div class="l">trading now</div></div><div class="tile"><div class="n">0</div><div class="l">window over, waiting to settle</div></div><div class="tile"><div class="n">0</div><div class="l">settled: fell 90% / held</div></div></div>
+<section class="sec" id="markets"><div class="sechead"><h2>Markets</h2><span class="meta">3 live · 0 settled · <span data-made="2026-12-03T06:54:38.287Z" title="2026-12-03 06:54 UTC">updated 2026-12-03 06:54 UTC</span></span></div>
+<p class="stale needs-js" data-stale hidden></p>
+<div class="cards"><article class="card mk" id="m-6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw"><div class="mk-top"><span class="st live"><i></i>Live · <span data-ends="1796355512">ends Dec 4 03:38 UTC</span></span><span>48-hour market</span></div>
+<div class="mk-h"><span class="av" style="--h:47" aria-hidden="true">BU</span>
+<div class="mk-t"><h3>BUFFETTCOIN</h3><p>Crashes 90% by <time datetime="2026-12-04T03:38:32.000Z" data-local>Dec 4 03:38 UTC</time>?</p></div></div>
+<div class="odds"><span class="big" data-live="big">0%</span><span class="cap">market odds it crashes 90%<small class="live needs-js" data-live="tag" hidden>live</small><br><b>started at 15%</b> · 3 of 25 like it did</span></div>
+<div class="gauge mid" role="img" aria-label="BUFFETTCOIN is down 83% since the market opened; the crash line is 90% down."><div class="g-top"><span>Price since the open <small>· read <span data-at="2026-12-03T06:53:24.625Z">Dec 3 06:53 UTC</span></small></span><b>−83%</b></div><div class="g-track"><span class="g-zone"></span><i class="g-fill" style="width:83.5%"></i><span class="g-line"></span><span class="g-dot" style="left:83.5%"></span></div><div class="g-lab"><span>price at the open</span><span class="l90">−90% line</span></div></div>
 
-<h2 id="markets">The markets</h2>
-<article class="card" id="m-6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw"><div class="top"><h3 class="q">Will BUFFETTCOIN fall 90% by Dec 4 03:38 UTC?</h3><span class="badge b-open">trading</span></div>
-<p class="sub">On chain as “Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?” · <span class="when" data-ends="1796355512">ends Dec 4 03:38 UTC</span></p>
-<div class="meter" role="meter" aria-label="Market odds it falls 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
-<p class="muted">Token <a href="https://solscan.io/token/4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump">BUFFETTCOIN</a> <code>4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump</code></p>
-<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−82%</div></div><div><div class="k">Age at the open</div><div class="v">4.6 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:38 to Dec 4 03:38 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
-<div class="charts"><div class="chart"><div class="t">Market price of YES</div><svg viewBox="0 0 320 130" role="img" aria-label="Market price of YES">
+<div class="meter" role="meter" aria-label="Market odds it crashes 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="--p:0.3"><div class="mt"><span data-yes>YES 0%</span><span data-no>NO 100%</span></div><div class="track"><i></i></div></div>
+<div class="trade needs-js" aria-label="Take a side on BUFFETTCOIN"></div>
+<div class="grow"></div><details class="more"><summary>Charts, numbers and receipts</summary>
+<div class="charts"><figure class="chart"><figcaption class="t">Token price, share of the open (log scale)</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
 <line class="grid" x1="34" x2="312" y1="110" y2="110"/>
-
-<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/><text x="312" y="91.2" text-anchor="end">start 15%</text>
+<text x="30" y="18.0" text-anchor="end">300%</text>
+<line class="one" x1="34" x2="312" y1="36.8" y2="36.8"/>
+<text x="30" y="40.8" text-anchor="end">100%</text>
+<line class="lim" x1="34" x2="312" y1="93.1" y2="93.1"/>
+<text x="312" y="89.1" text-anchor="end">90% down</text>
+<text x="30" y="110.0" text-anchor="end">5%</text>
 <line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">100%</text><text x="30" y="110.0" text-anchor="end">0%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.4,95.2L49.3,95.2L55.2,95.2L61.1,95.2L67.0,95.2L72.9,95.2L78.8,95.2L84.7,95.2L90.6,95.2L96.4,95.2L102.3,95.2L108.2,95.2L114.1,95.2L120.0,95.2L125.9,95.2L131.8,95.2L137.7,95.2L143.6,95.2L149.5,95.2L155.5,95.2L161.3,95.2L167.2,95.2L173.1,95.2L179.0,95.2L184.9,95.2"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:38 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="43.4" cy="95.2" r="8"/><title>2026-12-02 05:16 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="49.3" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="55.2" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="61.1" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="67.0" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="72.9" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="78.8" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="84.7" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="90.6" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="96.4" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="102.3" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="108.2" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="114.1" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="120.0" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="125.9" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="131.8" cy="95.2" r="8"/><title>2026-12-02 20:32 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="137.7" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="143.6" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="149.5" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="155.5" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="161.3" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="167.2" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="173.1" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="179.0" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="184.9" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
-<circle class="dot" cx="184.9" cy="95.2" r="4" style="fill:var(--accent)"/>
-</svg></div><div class="chart"><div class="t">Token price, share of the open (log scale)</div><svg viewBox="0 0 320 130" role="img" aria-label="Token price, share of the open (log scale)">
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--s2)" d="M34.0,36.8L43.4,41.3L49.3,49.4L55.2,47.3L61.1,45.5L67.0,46.6L72.9,46.6L78.8,45.5L84.7,51.1L90.6,60.1L96.4,61.2L102.3,62.1L108.2,58.9L114.1,62.7L120.0,62.9L125.9,62.3L131.8,65.6L137.7,70.3L143.6,71.5L149.5,75.5L155.5,73.9L161.3,72.8L167.2,76.2L173.1,75.4L179.0,78.4L184.9,79.3L190.8,82.0L191.8,80.8"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="36.8" r="8"/><title>2026-12-02 03:38 UTC: 100%</title></g>
+<g class="pt"><circle class="hit" cx="43.4" cy="41.3" r="8"/><title>2026-12-02 05:16 UTC: 83%</title></g>
+<g class="pt"><circle class="hit" cx="49.3" cy="49.4" r="8"/><title>2026-12-02 06:17 UTC: 60%</title></g>
+<g class="pt"><circle class="hit" cx="55.2" cy="47.3" r="8"/><title>2026-12-02 07:18 UTC: 65%</title></g>
+<g class="pt"><circle class="hit" cx="61.1" cy="45.5" r="8"/><title>2026-12-02 08:19 UTC: 70%</title></g>
+<g class="pt"><circle class="hit" cx="67.0" cy="46.6" r="8"/><title>2026-12-02 09:20 UTC: 67%</title></g>
+<g class="pt"><circle class="hit" cx="72.9" cy="46.6" r="8"/><title>2026-12-02 10:21 UTC: 67%</title></g>
+<g class="pt"><circle class="hit" cx="78.8" cy="45.5" r="8"/><title>2026-12-02 11:22 UTC: 70%</title></g>
+<g class="pt"><circle class="hit" cx="84.7" cy="51.1" r="8"/><title>2026-12-02 12:23 UTC: 56%</title></g>
+<g class="pt"><circle class="hit" cx="90.6" cy="60.1" r="8"/><title>2026-12-02 13:24 UTC: 39%</title></g>
+<g class="pt"><circle class="hit" cx="96.4" cy="61.2" r="8"/><title>2026-12-02 14:25 UTC: 37%</title></g>
+<g class="pt"><circle class="hit" cx="102.3" cy="62.1" r="8"/><title>2026-12-02 15:26 UTC: 35%</title></g>
+<g class="pt"><circle class="hit" cx="108.2" cy="58.9" r="8"/><title>2026-12-02 16:27 UTC: 41%</title></g>
+<g class="pt"><circle class="hit" cx="114.1" cy="62.7" r="8"/><title>2026-12-02 17:28 UTC: 35%</title></g>
+<g class="pt"><circle class="hit" cx="120.0" cy="62.9" r="8"/><title>2026-12-02 18:29 UTC: 34%</title></g>
+<g class="pt"><circle class="hit" cx="125.9" cy="62.3" r="8"/><title>2026-12-02 19:30 UTC: 35%</title></g>
+<g class="pt"><circle class="hit" cx="131.8" cy="65.6" r="8"/><title>2026-12-02 20:32 UTC: 31%</title></g>
+<g class="pt"><circle class="hit" cx="137.7" cy="70.3" r="8"/><title>2026-12-02 21:33 UTC: 25%</title></g>
+<g class="pt"><circle class="hit" cx="143.6" cy="71.5" r="8"/><title>2026-12-02 22:34 UTC: 24%</title></g>
+<g class="pt"><circle class="hit" cx="149.5" cy="75.5" r="8"/><title>2026-12-02 23:35 UTC: 20%</title></g>
+<g class="pt"><circle class="hit" cx="155.5" cy="73.9" r="8"/><title>2026-12-03 00:36 UTC: 22%</title></g>
+<g class="pt"><circle class="hit" cx="161.3" cy="72.8" r="8"/><title>2026-12-03 01:37 UTC: 23%</title></g>
+<g class="pt"><circle class="hit" cx="167.2" cy="76.2" r="8"/><title>2026-12-03 02:38 UTC: 20%</title></g>
+<g class="pt"><circle class="hit" cx="173.1" cy="75.4" r="8"/><title>2026-12-03 03:39 UTC: 21%</title></g>
+<g class="pt"><circle class="hit" cx="179.0" cy="78.4" r="8"/><title>2026-12-03 04:40 UTC: 18%</title></g>
+<g class="pt"><circle class="hit" cx="184.9" cy="79.3" r="8"/><title>2026-12-03 05:41 UTC: 18%</title></g>
+<g class="pt"><circle class="hit" cx="190.8" cy="82.0" r="8"/><title>2026-12-03 06:42 UTC: 16%</title></g>
+<g class="pt"><circle class="hit" cx="191.8" cy="80.8" r="8"/><title>2026-12-03 06:53 UTC: 17%</title></g>
+<circle class="dot" cx="191.8" cy="80.8" r="4" style="fill:var(--s2)"/>
+</svg><p class="vh">Token price, share of the open (log scale): BUFFETTCOIN&#39;s price as a share of its price at the open was 17% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 16%, highest 100%). YES needs a close at 10% of the open or lower.</p></figure><figure class="chart"><figcaption class="t">Market price of YES</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
 <line class="grid" x1="34" x2="312" y1="110" y2="110"/>
-<line class="one" x1="34" x2="312" y1="37.8" y2="37.8"/><text x="30" y="41.8" text-anchor="end">100%</text>
-<line class="lim" x1="34" x2="312" y1="93.3" y2="93.3"/><text x="312" y="89.3" text-anchor="end">90% down</text>
+<text x="30" y="18.0" text-anchor="end">100%</text>
+<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/>
+<text x="312" y="91.2" text-anchor="end">start 15%</text>
+<text x="30" y="110.0" text-anchor="end">0%</text>
 <line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">316%</text><text x="30" y="110.0" text-anchor="end">5%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--s2)" d="M34.0,37.8L43.4,42.2L49.3,50.2L55.2,48.2L61.1,46.4L67.0,47.4L72.9,47.4L78.8,46.3L84.7,51.9L90.6,60.7L96.4,61.8L102.3,62.8L108.2,59.6L114.1,63.3L120.0,63.6L125.9,62.9L131.8,66.2L137.7,70.8L143.6,72.0L149.5,76.0L155.5,74.4L161.3,73.3L167.2,76.6L173.1,75.9L179.0,78.8L184.9,79.7"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="37.8" r="8"/><title>2026-12-02 03:38 UTC: 100%</title></g><g class="pt"><circle class="hit" cx="43.4" cy="42.2" r="8"/><title>2026-12-02 05:16 UTC: 83%</title></g><g class="pt"><circle class="hit" cx="49.3" cy="50.2" r="8"/><title>2026-12-02 06:17 UTC: 60%</title></g><g class="pt"><circle class="hit" cx="55.2" cy="48.2" r="8"/><title>2026-12-02 07:18 UTC: 65%</title></g><g class="pt"><circle class="hit" cx="61.1" cy="46.4" r="8"/><title>2026-12-02 08:19 UTC: 70%</title></g><g class="pt"><circle class="hit" cx="67.0" cy="47.4" r="8"/><title>2026-12-02 09:20 UTC: 67%</title></g><g class="pt"><circle class="hit" cx="72.9" cy="47.4" r="8"/><title>2026-12-02 10:21 UTC: 67%</title></g><g class="pt"><circle class="hit" cx="78.8" cy="46.3" r="8"/><title>2026-12-02 11:22 UTC: 70%</title></g><g class="pt"><circle class="hit" cx="84.7" cy="51.9" r="8"/><title>2026-12-02 12:23 UTC: 56%</title></g><g class="pt"><circle class="hit" cx="90.6" cy="60.7" r="8"/><title>2026-12-02 13:24 UTC: 39%</title></g><g class="pt"><circle class="hit" cx="96.4" cy="61.8" r="8"/><title>2026-12-02 14:25 UTC: 37%</title></g><g class="pt"><circle class="hit" cx="102.3" cy="62.8" r="8"/><title>2026-12-02 15:26 UTC: 35%</title></g><g class="pt"><circle class="hit" cx="108.2" cy="59.6" r="8"/><title>2026-12-02 16:27 UTC: 41%</title></g><g class="pt"><circle class="hit" cx="114.1" cy="63.3" r="8"/><title>2026-12-02 17:28 UTC: 35%</title></g><g class="pt"><circle class="hit" cx="120.0" cy="63.6" r="8"/><title>2026-12-02 18:29 UTC: 34%</title></g><g class="pt"><circle class="hit" cx="125.9" cy="62.9" r="8"/><title>2026-12-02 19:30 UTC: 35%</title></g><g class="pt"><circle class="hit" cx="131.8" cy="66.2" r="8"/><title>2026-12-02 20:32 UTC: 31%</title></g><g class="pt"><circle class="hit" cx="137.7" cy="70.8" r="8"/><title>2026-12-02 21:33 UTC: 25%</title></g><g class="pt"><circle class="hit" cx="143.6" cy="72.0" r="8"/><title>2026-12-02 22:34 UTC: 24%</title></g><g class="pt"><circle class="hit" cx="149.5" cy="76.0" r="8"/><title>2026-12-02 23:35 UTC: 20%</title></g><g class="pt"><circle class="hit" cx="155.5" cy="74.4" r="8"/><title>2026-12-03 00:36 UTC: 22%</title></g><g class="pt"><circle class="hit" cx="161.3" cy="73.3" r="8"/><title>2026-12-03 01:37 UTC: 23%</title></g><g class="pt"><circle class="hit" cx="167.2" cy="76.6" r="8"/><title>2026-12-03 02:38 UTC: 20%</title></g><g class="pt"><circle class="hit" cx="173.1" cy="75.9" r="8"/><title>2026-12-03 03:39 UTC: 21%</title></g><g class="pt"><circle class="hit" cx="179.0" cy="78.8" r="8"/><title>2026-12-03 04:40 UTC: 18%</title></g><g class="pt"><circle class="hit" cx="184.9" cy="79.7" r="8"/><title>2026-12-03 05:41 UTC: 18%</title></g>
-<circle class="dot" cx="184.9" cy="79.7" r="4" style="fill:var(--s2)"/>
-</svg></div></div>
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.4,95.2L49.3,95.2L55.2,95.2L61.1,95.2L67.0,95.2L72.9,95.2L78.8,95.2L84.7,95.2L90.6,95.2L96.4,95.2L102.3,95.2L108.2,95.2L114.1,95.2L120.0,95.2L125.9,95.2L131.8,95.2L137.7,95.2L143.6,95.2L149.5,95.2L155.5,95.2L161.3,95.2L167.2,95.2L173.1,95.2L179.0,95.2L184.9,95.2L190.8,109.7L191.8,109.7"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:38 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="43.4" cy="95.2" r="8"/><title>2026-12-02 05:16 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="49.3" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="55.2" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="61.1" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="67.0" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="72.9" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="78.8" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="84.7" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="90.6" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="96.4" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="102.3" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="108.2" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="114.1" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="120.0" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="125.9" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="131.8" cy="95.2" r="8"/><title>2026-12-02 20:32 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="137.7" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="143.6" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="149.5" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="155.5" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="161.3" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="167.2" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="173.1" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="179.0" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="184.9" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="190.8" cy="109.7" r="8"/><title>2026-12-03 06:42 UTC: 0%</title></g>
+<g class="pt"><circle class="hit" cx="191.8" cy="109.7" r="8"/><title>2026-12-03 06:53 UTC: 0%</title></g>
+<circle class="dot" cx="191.8" cy="109.7" r="4" style="fill:var(--accent)"/>
+</svg><p class="vh">Market price of YES: the price of YES (the market&#39;s odds that BUFFETTCOIN falls 90%) was 0% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 0%, highest 15%). It opened at 14.8%.</p></figure></div>
+<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">0.3%</span></div></div><div><div class="k">Token since the open</div><div class="v">−83% <small>at Dec 3 06:53</small></div></div><div><div class="k">Age at the open</div><div class="v">4.6 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:38 to Dec 4 03:38 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
 
-<p><small>Market <a href="https://explorer.solana.com/address/6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw?cluster=devnet">6KpE…SHdw</a> · opened in <a href="https://explorer.solana.com/tx/2obC8XvCECvqhztYFcdmxefaUDtzMoDG8pfjfCFx35n4qYMvBYNsnc2nj463A2NZ1E1FuKQZfe7Cy6hoTJpi6TVH?cluster=devnet">2obC…6TVH</a></small></p>
-<div class="trade needs-js" aria-label="Trade this market"></div>
+<p><small>Token <a href="https://solscan.io/token/4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump">BUFFETTCOIN</a> <code>4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump</code></small></p>
+<p><small>Market <a href="https://explorer.solana.com/address/6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw?cluster=devnet">6KpE…SHdw</a>, on chain as “Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?” · opened in <a href="https://explorer.solana.com/tx/2obC8XvCECvqhztYFcdmxefaUDtzMoDG8pfjfCFx35n4qYMvBYNsnc2nj463A2NZ1E1FuKQZfe7Cy6hoTJpi6TVH?cluster=devnet">2obC…6TVH</a></small></p>
 <details><summary>Written on chain beside it</summary><div class="k">When it opened</div><pre>Rug Odds v1 open 48h. Token 4bv1Vy4rsEeJJywDi4Ho59otbrG24Wj4N1KhAU3Npump. YES if its price closes 90%+ below $0.000040696 (pool BWLssMwteqmTko46cZgcnAvubMJS2BJ3DijCKcsU9nhi 4h close at the open, GeckoTerminal USD) within 48 hours; else NO. Start 14.81% = (3+1)/(25+2): 3 of 25 tokens aged 1 to 24 hours lost it (research researchbacktestrun12).</pre><small>The same words are in the transactions linked above; open one on the explorer to read them from devnet itself.</small></details>
 <details><summary>What research was asked, and its answer</summary><pre>{&quot;ask&quot;:&quot;research-answer/1&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;}</pre><pre>{&quot;answer&quot;:&quot;research-answer/1&quot;,&quot;from&quot;:&quot;research&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;,&quot;rule&quot;:&quot;Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).&quot;,&quot;tokens&quot;:56,&quot;lost_most&quot;:6,&quot;groups&quot;:{&quot;under-1h&quot;:{&quot;label&quot;:&quot;under 1 hour&quot;,&quot;tokens&quot;:19,&quot;lost_most&quot;:3},&quot;1-24h&quot;:{&quot;label&quot;:&quot;1 to 24 hours&quot;,&quot;tokens&quot;:25,&quot;lost_most&quot;:3},&quot;1d-plus&quot;:{&quot;label&quot;:&quot;1 day or more&quot;,&quot;tokens&quot;:12,&quot;lost_most&quot;:0}},&quot;measured&quot;:{&quot;from&quot;:&quot;2026-12-02&quot;,&quot;to&quot;:&quot;2026-12-02&quot;},&quot;based_on&quot;:[{&quot;source&quot;:&quot;research backtest run 12&quot;,&quot;tokens&quot;:56}],&quot;page&quot;:&quot;http://127.0.0.1:8790/rug#backtest&quot;}</pre><small>asked 2026-12-02 03:38 UTC</small></details>
-</article><article class="card" id="m-C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC"><div class="top"><h3 class="q">Will CAN fall 90% by Dec 4 03:36 UTC?</h3><span class="badge b-open">trading</span></div>
-<p class="sub">On chain as “Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?” · <span class="when" data-ends="1796355397">ends Dec 4 03:36 UTC</span></p>
-<div class="meter" role="meter" aria-label="Market odds it falls 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
-<p class="muted">Token <a href="https://solscan.io/token/EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump">CAN</a> <code>EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump</code></p>
-<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−96%</div></div><div><div class="k">Age at the open</div><div class="v">2 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:36 to Dec 4 03:36 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
-<div class="charts"><div class="chart"><div class="t">Market price of YES</div><svg viewBox="0 0 320 130" role="img" aria-label="Market price of YES">
+</details>
+</article><article class="card mk" id="m-C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC"><div class="mk-top"><span class="st hit">Decided · YES</span><span>48-hour market</span></div>
+<div class="mk-h"><span class="av" style="--h:120" aria-hidden="true">CA</span>
+<div class="mk-t"><h3>CAN</h3><p>Crashes 90% by <time datetime="2026-12-04T03:36:37.000Z" data-local>Dec 4 03:36 UTC</time>?</p></div></div>
+<div class="odds"><span class="big" data-live="big">95%</span><span class="cap">market odds it crashes 90%<small class="live needs-js" data-live="tag" hidden>live</small><br><b>started at 15%</b> · 3 of 25 like it did</span></div>
+<div class="gauge hit" role="img" aria-label="CAN is down 97% since the market opened; the crash line is 90% down, and it has crossed it."><div class="g-top"><span>Price since the open <small>· read <span data-at="2026-12-03T06:53:24.288Z">Dec 3 06:53 UTC</span></small></span><b>−97%</b></div><div class="g-track"><span class="g-zone"></span><i class="g-fill" style="width:96.6%"></i><span class="g-line"></span><span class="g-dot" style="left:96.6%"></span></div><div class="g-lab"><span>price at the open</span><span class="l90">−90% line</span></div></div>
+<p class="note hit"><b>Decided: YES.</b> CAN closed 90% under its open price in the 4-hour candle from <time datetime="2026-12-02T12:00:00.000Z" data-local>Dec 2 12:00 UTC</time>, and a bounce back doesn't undo that. It pays out after <time datetime="2026-12-04T07:51:37.000Z" data-local>Dec 4 07:51 UTC</time>, so a NO share here can't win.</p>
+<div class="meter" role="meter" aria-label="Market odds it crashes 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="95" style="--p:95.5"><div class="mt"><span data-yes>YES 95%</span><span data-no>NO 5%</span></div><div class="track"><i></i></div></div>
+<div class="trade needs-js" aria-label="Take a side on CAN"></div>
+<div class="grow"></div><details class="more"><summary>Charts, numbers and receipts</summary>
+<div class="charts"><figure class="chart"><figcaption class="t">Token price, share of the open (log scale)</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
 <line class="grid" x1="34" x2="312" y1="110" y2="110"/>
-
-<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/><text x="312" y="91.2" text-anchor="end">start 15%</text>
+<text x="30" y="18.0" text-anchor="end">300%</text>
+<line class="one" x1="34" x2="312" y1="29.3" y2="29.3"/>
+<text x="30" y="33.3" text-anchor="end">100%</text>
+<line class="lim" x1="34" x2="312" y1="69.6" y2="69.6"/>
+<text x="312" y="65.6" text-anchor="end">90% down</text>
+<text x="30" y="110.0" text-anchor="end">1%</text>
 <line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">100%</text><text x="30" y="110.0" text-anchor="end">0%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.6,95.2L49.5,95.2L55.4,95.2L61.3,95.2L67.2,95.2L73.1,95.2L79.0,95.2L84.8,95.2L90.7,95.2L96.6,95.2L102.5,95.2L108.4,95.2L114.3,95.2L120.2,95.2L126.1,95.2L132.0,95.2L137.9,95.2L143.8,95.2L149.7,95.2L155.6,95.2L161.5,95.2L167.4,95.2L173.3,95.2L179.2,95.2L185.1,95.2"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:36 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="43.6" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="49.5" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="55.4" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="61.3" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="67.2" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="73.1" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="79.0" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="84.8" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="90.7" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="96.6" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="102.5" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="108.4" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="114.3" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="120.2" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="126.1" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="132.0" cy="95.2" r="8"/><title>2026-12-02 20:32 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="137.9" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="143.8" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="149.7" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="155.6" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="161.5" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="167.4" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="173.3" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="179.2" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="185.1" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
-<circle class="dot" cx="185.1" cy="95.2" r="4" style="fill:var(--accent)"/>
-</svg></div><div class="chart"><div class="t">Token price, share of the open (log scale)</div><svg viewBox="0 0 320 130" role="img" aria-label="Token price, share of the open (log scale)">
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--s2)" d="M34.0,29.3L43.6,34.8L49.5,36.1L55.4,38.7L61.3,37.2L67.2,36.5L73.1,31.3L79.0,34.9L84.8,39.9L90.7,39.2L96.6,69.0L102.5,70.5L108.4,66.8L114.3,67.7L120.2,70.3L126.1,78.7L132.0,81.0L137.9,82.7L143.8,84.3L149.7,81.2L155.6,82.6L161.5,82.5L167.4,82.6L173.3,83.9L179.2,84.2L185.1,87.3L191.0,87.8L192.0,88.7"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="29.3" r="8"/><title>2026-12-02 03:36 UTC: 100%</title></g>
+<g class="pt"><circle class="hit" cx="43.6" cy="34.8" r="8"/><title>2026-12-02 05:15 UTC: 73%</title></g>
+<g class="pt"><circle class="hit" cx="49.5" cy="36.1" r="8"/><title>2026-12-02 06:17 UTC: 68%</title></g>
+<g class="pt"><circle class="hit" cx="55.4" cy="38.7" r="8"/><title>2026-12-02 07:18 UTC: 59%</title></g>
+<g class="pt"><circle class="hit" cx="61.3" cy="37.2" r="8"/><title>2026-12-02 08:19 UTC: 63%</title></g>
+<g class="pt"><circle class="hit" cx="67.2" cy="36.5" r="8"/><title>2026-12-02 09:20 UTC: 66%</title></g>
+<g class="pt"><circle class="hit" cx="73.1" cy="31.3" r="8"/><title>2026-12-02 10:21 UTC: 89%</title></g>
+<g class="pt"><circle class="hit" cx="79.0" cy="34.9" r="8"/><title>2026-12-02 11:22 UTC: 72%</title></g>
+<g class="pt"><circle class="hit" cx="84.8" cy="39.9" r="8"/><title>2026-12-02 12:23 UTC: 55%</title></g>
+<g class="pt"><circle class="hit" cx="90.7" cy="39.2" r="8"/><title>2026-12-02 13:24 UTC: 57%</title></g>
+<g class="pt"><circle class="hit" cx="96.6" cy="69.0" r="8"/><title>2026-12-02 14:25 UTC: 10%</title></g>
+<g class="pt"><circle class="hit" cx="102.5" cy="70.5" r="8"/><title>2026-12-02 15:26 UTC: 10%</title></g>
+<g class="pt"><circle class="hit" cx="108.4" cy="66.8" r="8"/><title>2026-12-02 16:27 UTC: 12%</title></g>
+<g class="pt"><circle class="hit" cx="114.3" cy="67.7" r="8"/><title>2026-12-02 17:28 UTC: 11%</title></g>
+<g class="pt"><circle class="hit" cx="120.2" cy="70.3" r="8"/><title>2026-12-02 18:29 UTC: 10%</title></g>
+<g class="pt"><circle class="hit" cx="126.1" cy="78.7" r="8"/><title>2026-12-02 19:30 UTC: 6%</title></g>
+<g class="pt"><circle class="hit" cx="132.0" cy="81.0" r="8"/><title>2026-12-02 20:32 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="137.9" cy="82.7" r="8"/><title>2026-12-02 21:33 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="143.8" cy="84.3" r="8"/><title>2026-12-02 22:34 UTC: 4%</title></g>
+<g class="pt"><circle class="hit" cx="149.7" cy="81.2" r="8"/><title>2026-12-02 23:35 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="155.6" cy="82.6" r="8"/><title>2026-12-03 00:36 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="161.5" cy="82.5" r="8"/><title>2026-12-03 01:37 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="167.4" cy="82.6" r="8"/><title>2026-12-03 02:38 UTC: 5%</title></g>
+<g class="pt"><circle class="hit" cx="173.3" cy="83.9" r="8"/><title>2026-12-03 03:39 UTC: 4%</title></g>
+<g class="pt"><circle class="hit" cx="179.2" cy="84.2" r="8"/><title>2026-12-03 04:40 UTC: 4%</title></g>
+<g class="pt"><circle class="hit" cx="185.1" cy="87.3" r="8"/><title>2026-12-03 05:41 UTC: 4%</title></g>
+<g class="pt"><circle class="hit" cx="191.0" cy="87.8" r="8"/><title>2026-12-03 06:42 UTC: 4%</title></g>
+<g class="pt"><circle class="hit" cx="192.0" cy="88.7" r="8"/><title>2026-12-03 06:53 UTC: 3%</title></g>
+<circle class="dot" cx="192.0" cy="88.7" r="4" style="fill:var(--s2)"/>
+</svg><p class="vh">Token price, share of the open (log scale): CAN&#39;s price as a share of its price at the open was 3% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 3%, highest 100%). YES needs a close at 10% of the open or lower.</p></figure><figure class="chart"><figcaption class="t">Market price of YES</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
 <line class="grid" x1="34" x2="312" y1="110" y2="110"/>
-<line class="one" x1="34" x2="312" y1="35.8" y2="35.8"/><text x="30" y="39.8" text-anchor="end">100%</text>
-<line class="lim" x1="34" x2="312" y1="87.4" y2="87.4"/><text x="312" y="83.4" text-anchor="end">90% down</text>
+<text x="30" y="18.0" text-anchor="end">100%</text>
+<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/>
+<text x="312" y="91.2" text-anchor="end">start 15%</text>
+<text x="30" y="110.0" text-anchor="end">0%</text>
 <line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">316%</text><text x="30" y="110.0" text-anchor="end">4%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--s2)" d="M34.0,35.8L43.6,42.9L49.5,44.5L55.4,47.8L61.3,46.0L67.2,45.1L73.1,38.5L79.0,43.0L84.8,49.4L90.7,48.5L96.6,86.6L102.5,88.5L108.4,83.8L114.3,85.0L120.2,88.3L126.1,99.0L132.0,101.9L137.9,104.2L143.8,106.2L149.7,102.2L155.6,104.1L161.5,103.9L167.4,104.0L173.3,105.7L179.2,106.1L185.1,110.0"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="35.8" r="8"/><title>2026-12-02 03:36 UTC: 100%</title></g><g class="pt"><circle class="hit" cx="43.6" cy="42.9" r="8"/><title>2026-12-02 05:15 UTC: 73%</title></g><g class="pt"><circle class="hit" cx="49.5" cy="44.5" r="8"/><title>2026-12-02 06:17 UTC: 68%</title></g><g class="pt"><circle class="hit" cx="55.4" cy="47.8" r="8"/><title>2026-12-02 07:18 UTC: 59%</title></g><g class="pt"><circle class="hit" cx="61.3" cy="46.0" r="8"/><title>2026-12-02 08:19 UTC: 63%</title></g><g class="pt"><circle class="hit" cx="67.2" cy="45.1" r="8"/><title>2026-12-02 09:20 UTC: 66%</title></g><g class="pt"><circle class="hit" cx="73.1" cy="38.5" r="8"/><title>2026-12-02 10:21 UTC: 89%</title></g><g class="pt"><circle class="hit" cx="79.0" cy="43.0" r="8"/><title>2026-12-02 11:22 UTC: 72%</title></g><g class="pt"><circle class="hit" cx="84.8" cy="49.4" r="8"/><title>2026-12-02 12:23 UTC: 55%</title></g><g class="pt"><circle class="hit" cx="90.7" cy="48.5" r="8"/><title>2026-12-02 13:24 UTC: 57%</title></g><g class="pt"><circle class="hit" cx="96.6" cy="86.6" r="8"/><title>2026-12-02 14:25 UTC: 10%</title></g><g class="pt"><circle class="hit" cx="102.5" cy="88.5" r="8"/><title>2026-12-02 15:26 UTC: 10%</title></g><g class="pt"><circle class="hit" cx="108.4" cy="83.8" r="8"/><title>2026-12-02 16:27 UTC: 12%</title></g><g class="pt"><circle class="hit" cx="114.3" cy="85.0" r="8"/><title>2026-12-02 17:28 UTC: 11%</title></g><g class="pt"><circle class="hit" cx="120.2" cy="88.3" r="8"/><title>2026-12-02 18:29 UTC: 10%</title></g><g class="pt"><circle class="hit" cx="126.1" cy="99.0" r="8"/><title>2026-12-02 19:30 UTC: 6%</title></g><g class="pt"><circle class="hit" cx="132.0" cy="101.9" r="8"/><title>2026-12-02 20:32 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="137.9" cy="104.2" r="8"/><title>2026-12-02 21:33 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="143.8" cy="106.2" r="8"/><title>2026-12-02 22:34 UTC: 4%</title></g><g class="pt"><circle class="hit" cx="149.7" cy="102.2" r="8"/><title>2026-12-02 23:35 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="155.6" cy="104.1" r="8"/><title>2026-12-03 00:36 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="161.5" cy="103.9" r="8"/><title>2026-12-03 01:37 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="167.4" cy="104.0" r="8"/><title>2026-12-03 02:38 UTC: 5%</title></g><g class="pt"><circle class="hit" cx="173.3" cy="105.7" r="8"/><title>2026-12-03 03:39 UTC: 4%</title></g><g class="pt"><circle class="hit" cx="179.2" cy="106.1" r="8"/><title>2026-12-03 04:40 UTC: 4%</title></g><g class="pt"><circle class="hit" cx="185.1" cy="110.0" r="8"/><title>2026-12-03 05:41 UTC: 4%</title></g>
-<circle class="dot" cx="185.1" cy="110.0" r="4" style="fill:var(--s2)"/>
-</svg></div></div>
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.6,95.2L49.5,95.2L55.4,95.2L61.3,95.2L67.2,95.2L73.1,95.2L79.0,95.2L84.8,95.2L90.7,95.2L96.6,95.2L102.5,95.2L108.4,95.2L114.3,95.2L120.2,95.2L126.1,95.2L132.0,95.2L137.9,95.2L143.8,95.2L149.7,95.2L155.6,95.2L161.5,95.2L167.4,95.2L173.3,95.2L179.2,95.2L185.1,95.2L191.0,14.5L192.0,14.5"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:36 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="43.6" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="49.5" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="55.4" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="61.3" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="67.2" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="73.1" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="79.0" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="84.8" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="90.7" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="96.6" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="102.5" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="108.4" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="114.3" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="120.2" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="126.1" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="132.0" cy="95.2" r="8"/><title>2026-12-02 20:32 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="137.9" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="143.8" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="149.7" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="155.6" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="161.5" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="167.4" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="173.3" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="179.2" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="185.1" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="191.0" cy="14.5" r="8"/><title>2026-12-03 06:42 UTC: 95%</title></g>
+<g class="pt"><circle class="hit" cx="192.0" cy="14.5" r="8"/><title>2026-12-03 06:53 UTC: 95%</title></g>
+<circle class="dot" cx="192.0" cy="14.5" r="4" style="fill:var(--accent)"/>
+</svg><p class="vh">Market price of YES: the price of YES (the market&#39;s odds that CAN falls 90%) was 95% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 15%, highest 95%). It opened at 14.8%.</p></figure></div>
+<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">95.5%</span></div></div><div><div class="k">Token since the open</div><div class="v">−97% <small>at Dec 3 06:53</small></div></div><div><div class="k">Age at the open</div><div class="v">2 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:36 to Dec 4 03:36 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
 
-<p><small>Market <a href="https://explorer.solana.com/address/C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC?cluster=devnet">C8v4…DPwC</a> · opened in <a href="https://explorer.solana.com/tx/5ez21uYyJQEwJtMetTfXxURBJcYxiyvmSAXFrmP9A4GgJUckuVzhm6vRkQwX39ZnwbehD6rCbtdsbCTL3gsPGNnf?cluster=devnet">5ez2…GNnf</a></small></p>
-<div class="trade needs-js" aria-label="Trade this market"></div>
+<p><small>Token <a href="https://solscan.io/token/EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump">CAN</a> <code>EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump</code></small></p>
+<p><small>Market <a href="https://explorer.solana.com/address/C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC?cluster=devnet">C8v4…DPwC</a>, on chain as “Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?” · opened in <a href="https://explorer.solana.com/tx/5ez21uYyJQEwJtMetTfXxURBJcYxiyvmSAXFrmP9A4GgJUckuVzhm6vRkQwX39ZnwbehD6rCbtdsbCTL3gsPGNnf?cluster=devnet">5ez2…GNnf</a></small></p>
 <details><summary>Written on chain beside it</summary><div class="k">When it opened</div><pre>Rug Odds v1 open 48h. Token EtzMaomH5GXYsJjpJ2wXTC1BmMkpFfk8Xu8GXBgkpump. YES if its price closes 90%+ below $0.00014081 (pool FHVpyKpf2GfQTC86jRFkRHq6a2tyiDRgk9NkzfDhhyPv 4h close at the open, GeckoTerminal USD) within 48 hours; else NO. Start 14.81% = (3+1)/(25+2): 3 of 25 tokens aged 1 to 24 hours lost it (research researchbacktestrun12).</pre><small>The same words are in the transactions linked above; open one on the explorer to read them from devnet itself.</small></details>
 <details><summary>What research was asked, and its answer</summary><pre>{&quot;ask&quot;:&quot;research-answer/1&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;}</pre><pre>{&quot;answer&quot;:&quot;research-answer/1&quot;,&quot;from&quot;:&quot;research&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;,&quot;rule&quot;:&quot;Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).&quot;,&quot;tokens&quot;:56,&quot;lost_most&quot;:6,&quot;groups&quot;:{&quot;under-1h&quot;:{&quot;label&quot;:&quot;under 1 hour&quot;,&quot;tokens&quot;:19,&quot;lost_most&quot;:3},&quot;1-24h&quot;:{&quot;label&quot;:&quot;1 to 24 hours&quot;,&quot;tokens&quot;:25,&quot;lost_most&quot;:3},&quot;1d-plus&quot;:{&quot;label&quot;:&quot;1 day or more&quot;,&quot;tokens&quot;:12,&quot;lost_most&quot;:0}},&quot;measured&quot;:{&quot;from&quot;:&quot;2026-12-02&quot;,&quot;to&quot;:&quot;2026-12-02&quot;},&quot;based_on&quot;:[{&quot;source&quot;:&quot;research backtest run 12&quot;,&quot;tokens&quot;:56}],&quot;page&quot;:&quot;http://127.0.0.1:8790/rug#backtest&quot;}</pre><small>asked 2026-12-02 03:36 UTC</small></details>
-</article><article class="card" id="m-9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN"><div class="top"><h3 class="q">Will Warren fall 90% by Dec 4 03:35 UTC?</h3><span class="badge b-open">trading</span></div>
-<p class="sub">On chain as “Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?” · <span class="when" data-ends="1796355333">ends Dec 4 03:35 UTC</span></p>
-<div class="meter" role="meter" aria-label="Market odds it falls 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
-<p class="muted">Token <a href="https://solscan.io/token/F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4">Warren</a> <code>F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4</code></p>
-<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−80%</div></div><div><div class="k">Age at the open</div><div class="v">4.3 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:35 to Dec 4 03:35 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
-<div class="charts"><div class="chart"><div class="t">Market price of YES</div><svg viewBox="0 0 320 130" role="img" aria-label="Market price of YES">
-<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
+</details>
+</article><article class="card mk" id="m-9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN"><div class="mk-top"><span class="st live"><i></i>Live · <span data-ends="1796355333">ends Dec 4 03:35 UTC</span></span><span>48-hour market</span></div>
+<div class="mk-h"><span class="av" style="--h:108" aria-hidden="true">WA</span>
+<div class="mk-t"><h3>Warren</h3><p>Crashes 90% by <time datetime="2026-12-04T03:35:33.000Z" data-local>Dec 4 03:35 UTC</time>?</p></div></div>
+<div class="odds"><span class="big" data-live="big">15%</span><span class="cap">market odds it crashes 90%<small class="live needs-js" data-live="tag" hidden>live</small><br><b>started at 15%</b> · 3 of 25 like it did</span></div>
+<div class="gauge mid" role="img" aria-label="Warren is down 83% since the market opened; the crash line is 90% down."><div class="g-top"><span>Price since the open <small>· read <span data-at="2026-12-03T06:53:18.156Z">Dec 3 06:53 UTC</span></small></span><b>−83%</b></div><div class="g-track"><span class="g-zone"></span><i class="g-fill" style="width:82.8%"></i><span class="g-line"></span><span class="g-dot" style="left:82.8%"></span></div><div class="g-lab"><span>price at the open</span><span class="l90">−90% line</span></div></div>
 
-<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/><text x="312" y="91.2" text-anchor="end">start 15%</text>
-<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">100%</text><text x="30" y="110.0" text-anchor="end">0%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.7,95.2L49.6,95.2L55.5,95.2L61.4,95.2L67.3,95.2L73.2,95.2L79.1,95.2L84.9,95.2L90.8,95.2L96.7,95.2L102.6,95.2L108.5,95.2L114.4,95.2L120.3,95.2L126.2,95.2L132.1,95.2L138.0,95.2L143.9,95.2L149.8,95.2L155.7,95.2L161.6,95.2L167.5,95.2L173.4,95.2L179.3,95.2L185.2,95.2"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:35 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="43.7" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="49.6" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="55.5" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="61.4" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="67.3" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="73.2" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="79.1" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="84.9" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="90.8" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="96.7" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="102.6" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="108.5" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="114.4" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="120.3" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="126.2" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="132.1" cy="95.2" r="8"/><title>2026-12-02 20:31 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="138.0" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="143.9" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="149.8" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="155.7" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="161.6" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="167.5" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="173.4" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="179.3" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g><g class="pt"><circle class="hit" cx="185.2" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
-<circle class="dot" cx="185.2" cy="95.2" r="4" style="fill:var(--accent)"/>
-</svg></div><div class="chart"><div class="t">Token price, share of the open (log scale)</div><svg viewBox="0 0 320 130" role="img" aria-label="Token price, share of the open (log scale)">
+<div class="meter" role="meter" aria-label="Market odds it crashes 90%" aria-valuemin="0" aria-valuemax="100" aria-valuenow="15" style="--p:14.8"><div class="mt"><span data-yes>YES 15%</span><span data-no>NO 85%</span></div><div class="track"><i></i></div></div>
+<div class="trade needs-js" aria-label="Take a side on Warren"></div>
+<div class="grow"></div><details class="more"><summary>Charts, numbers and receipts</summary>
+<div class="charts"><figure class="chart"><figcaption class="t">Token price, share of the open (log scale)</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
 <line class="grid" x1="34" x2="312" y1="110" y2="110"/>
-<line class="one" x1="34" x2="312" y1="37.8" y2="37.8"/><text x="30" y="41.8" text-anchor="end">100%</text>
-<line class="lim" x1="34" x2="312" y1="93.3" y2="93.3"/><text x="312" y="89.3" text-anchor="end">90% down</text>
+<text x="30" y="18.0" text-anchor="end">300%</text>
+<line class="one" x1="34" x2="312" y1="36.8" y2="36.8"/>
+<text x="30" y="40.8" text-anchor="end">100%</text>
+<line class="lim" x1="34" x2="312" y1="93.1" y2="93.1"/>
+<text x="312" y="89.1" text-anchor="end">90% down</text>
+<text x="30" y="110.0" text-anchor="end">5%</text>
 <line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
-<text x="30" y="18.0" text-anchor="end">316%</text><text x="30" y="110.0" text-anchor="end">5%</text>
-<text x="34.0" y="125" text-anchor="start">open</text><text x="173.0" y="125" text-anchor="middle">+24 h</text><text x="312.0" y="125" text-anchor="end">end, +48 h</text>
-<path class="ln" style="stroke:var(--s2)" d="M34.0,37.8L43.7,41.8L49.6,40.9L55.5,36.1L61.4,43.2L67.3,42.1L73.2,44.1L79.1,67.7L84.9,71.5L90.8,71.5L96.7,73.7L102.6,74.6L108.5,60.0L114.4,61.1L120.3,52.7L126.2,57.7L132.1,56.3L138.0,56.0L143.9,56.3L149.8,62.3L155.7,58.0L161.6,65.1L167.5,73.8L173.4,70.7L179.3,70.1L185.2,76.4"/>
-<g class="pt"><circle class="hit" cx="34.0" cy="37.8" r="8"/><title>2026-12-02 03:35 UTC: 100%</title></g><g class="pt"><circle class="hit" cx="43.7" cy="41.8" r="8"/><title>2026-12-02 05:15 UTC: 85%</title></g><g class="pt"><circle class="hit" cx="49.6" cy="40.9" r="8"/><title>2026-12-02 06:17 UTC: 88%</title></g><g class="pt"><circle class="hit" cx="55.5" cy="36.1" r="8"/><title>2026-12-02 07:18 UTC: 107%</title></g><g class="pt"><circle class="hit" cx="61.4" cy="43.2" r="8"/><title>2026-12-02 08:19 UTC: 80%</title></g><g class="pt"><circle class="hit" cx="67.3" cy="42.1" r="8"/><title>2026-12-02 09:20 UTC: 83%</title></g><g class="pt"><circle class="hit" cx="73.2" cy="44.1" r="8"/><title>2026-12-02 10:21 UTC: 77%</title></g><g class="pt"><circle class="hit" cx="79.1" cy="67.7" r="8"/><title>2026-12-02 11:22 UTC: 29%</title></g><g class="pt"><circle class="hit" cx="84.9" cy="71.5" r="8"/><title>2026-12-02 12:23 UTC: 25%</title></g><g class="pt"><circle class="hit" cx="90.8" cy="71.5" r="8"/><title>2026-12-02 13:24 UTC: 25%</title></g><g class="pt"><circle class="hit" cx="96.7" cy="73.7" r="8"/><title>2026-12-02 14:25 UTC: 23%</title></g><g class="pt"><circle class="hit" cx="102.6" cy="74.6" r="8"/><title>2026-12-02 15:26 UTC: 22%</title></g><g class="pt"><circle class="hit" cx="108.5" cy="60.0" r="8"/><title>2026-12-02 16:27 UTC: 40%</title></g><g class="pt"><circle class="hit" cx="114.4" cy="61.1" r="8"/><title>2026-12-02 17:28 UTC: 38%</title></g><g class="pt"><circle class="hit" cx="120.3" cy="52.7" r="8"/><title>2026-12-02 18:29 UTC: 54%</title></g><g class="pt"><circle class="hit" cx="126.2" cy="57.7" r="8"/><title>2026-12-02 19:30 UTC: 44%</title></g><g class="pt"><circle class="hit" cx="132.1" cy="56.3" r="8"/><title>2026-12-02 20:31 UTC: 46%</title></g><g class="pt"><circle class="hit" cx="138.0" cy="56.0" r="8"/><title>2026-12-02 21:33 UTC: 47%</title></g><g class="pt"><circle class="hit" cx="143.9" cy="56.3" r="8"/><title>2026-12-02 22:34 UTC: 46%</title></g><g class="pt"><circle class="hit" cx="149.8" cy="62.3" r="8"/><title>2026-12-02 23:35 UTC: 36%</title></g><g class="pt"><circle class="hit" cx="155.7" cy="58.0" r="8"/><title>2026-12-03 00:36 UTC: 43%</title></g><g class="pt"><circle class="hit" cx="161.6" cy="65.1" r="8"/><title>2026-12-03 01:37 UTC: 32%</title></g><g class="pt"><circle class="hit" cx="167.5" cy="73.8" r="8"/><title>2026-12-03 02:38 UTC: 23%</title></g><g class="pt"><circle class="hit" cx="173.4" cy="70.7" r="8"/><title>2026-12-03 03:39 UTC: 26%</title></g><g class="pt"><circle class="hit" cx="179.3" cy="70.1" r="8"/><title>2026-12-03 04:40 UTC: 26%</title></g><g class="pt"><circle class="hit" cx="185.2" cy="76.4" r="8"/><title>2026-12-03 05:41 UTC: 20%</title></g>
-<circle class="dot" cx="185.2" cy="76.4" r="4" style="fill:var(--s2)"/>
-</svg></div></div>
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--s2)" d="M34.0,36.8L43.7,40.9L49.6,40.0L55.5,35.1L61.4,42.3L67.3,41.2L73.2,43.3L79.1,67.1L84.9,71.0L90.8,71.0L96.7,73.2L102.6,74.1L108.5,59.3L114.4,60.5L120.3,52.0L126.2,57.0L132.1,55.6L138.0,55.2L143.9,55.6L149.8,61.6L155.7,57.3L161.6,64.5L167.5,73.3L173.4,70.2L179.3,69.5L185.2,76.0L191.1,77.0L192.1,79.8"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="36.8" r="8"/><title>2026-12-02 03:35 UTC: 100%</title></g>
+<g class="pt"><circle class="hit" cx="43.7" cy="40.9" r="8"/><title>2026-12-02 05:15 UTC: 85%</title></g>
+<g class="pt"><circle class="hit" cx="49.6" cy="40.0" r="8"/><title>2026-12-02 06:17 UTC: 88%</title></g>
+<g class="pt"><circle class="hit" cx="55.5" cy="35.1" r="8"/><title>2026-12-02 07:18 UTC: 107%</title></g>
+<g class="pt"><circle class="hit" cx="61.4" cy="42.3" r="8"/><title>2026-12-02 08:19 UTC: 80%</title></g>
+<g class="pt"><circle class="hit" cx="67.3" cy="41.2" r="8"/><title>2026-12-02 09:20 UTC: 83%</title></g>
+<g class="pt"><circle class="hit" cx="73.2" cy="43.3" r="8"/><title>2026-12-02 10:21 UTC: 77%</title></g>
+<g class="pt"><circle class="hit" cx="79.1" cy="67.1" r="8"/><title>2026-12-02 11:22 UTC: 29%</title></g>
+<g class="pt"><circle class="hit" cx="84.9" cy="71.0" r="8"/><title>2026-12-02 12:23 UTC: 25%</title></g>
+<g class="pt"><circle class="hit" cx="90.8" cy="71.0" r="8"/><title>2026-12-02 13:24 UTC: 25%</title></g>
+<g class="pt"><circle class="hit" cx="96.7" cy="73.2" r="8"/><title>2026-12-02 14:25 UTC: 23%</title></g>
+<g class="pt"><circle class="hit" cx="102.6" cy="74.1" r="8"/><title>2026-12-02 15:26 UTC: 22%</title></g>
+<g class="pt"><circle class="hit" cx="108.5" cy="59.3" r="8"/><title>2026-12-02 16:27 UTC: 40%</title></g>
+<g class="pt"><circle class="hit" cx="114.4" cy="60.5" r="8"/><title>2026-12-02 17:28 UTC: 38%</title></g>
+<g class="pt"><circle class="hit" cx="120.3" cy="52.0" r="8"/><title>2026-12-02 18:29 UTC: 54%</title></g>
+<g class="pt"><circle class="hit" cx="126.2" cy="57.0" r="8"/><title>2026-12-02 19:30 UTC: 44%</title></g>
+<g class="pt"><circle class="hit" cx="132.1" cy="55.6" r="8"/><title>2026-12-02 20:31 UTC: 46%</title></g>
+<g class="pt"><circle class="hit" cx="138.0" cy="55.2" r="8"/><title>2026-12-02 21:33 UTC: 47%</title></g>
+<g class="pt"><circle class="hit" cx="143.9" cy="55.6" r="8"/><title>2026-12-02 22:34 UTC: 46%</title></g>
+<g class="pt"><circle class="hit" cx="149.8" cy="61.6" r="8"/><title>2026-12-02 23:35 UTC: 36%</title></g>
+<g class="pt"><circle class="hit" cx="155.7" cy="57.3" r="8"/><title>2026-12-03 00:36 UTC: 43%</title></g>
+<g class="pt"><circle class="hit" cx="161.6" cy="64.5" r="8"/><title>2026-12-03 01:37 UTC: 32%</title></g>
+<g class="pt"><circle class="hit" cx="167.5" cy="73.3" r="8"/><title>2026-12-03 02:38 UTC: 23%</title></g>
+<g class="pt"><circle class="hit" cx="173.4" cy="70.2" r="8"/><title>2026-12-03 03:39 UTC: 26%</title></g>
+<g class="pt"><circle class="hit" cx="179.3" cy="69.5" r="8"/><title>2026-12-03 04:40 UTC: 26%</title></g>
+<g class="pt"><circle class="hit" cx="185.2" cy="76.0" r="8"/><title>2026-12-03 05:41 UTC: 20%</title></g>
+<g class="pt"><circle class="hit" cx="191.1" cy="77.0" r="8"/><title>2026-12-03 06:42 UTC: 19%</title></g>
+<g class="pt"><circle class="hit" cx="192.1" cy="79.8" r="8"/><title>2026-12-03 06:53 UTC: 17%</title></g>
+<circle class="dot" cx="192.1" cy="79.8" r="4" style="fill:var(--s2)"/>
+</svg><p class="vh">Token price, share of the open (log scale): Warren&#39;s price as a share of its price at the open was 17% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 17%, highest 107%). YES needs a close at 10% of the open or lower.</p></figure><figure class="chart"><figcaption class="t">Market price of YES</figcaption><svg viewBox="0 0 320 130" aria-hidden="true" focusable="false">
+<line class="grid" x1="34" x2="312" y1="110" y2="110"/>
+<text x="30" y="18.0" text-anchor="end">100%</text>
+<line class="one" x1="34" x2="312" y1="95.2" y2="95.2"/>
+<text x="312" y="91.2" text-anchor="end">start 15%</text>
+<text x="30" y="110.0" text-anchor="end">0%</text>
+<line class="one" x1="312.0" x2="312.0" y1="10" y2="110"/>
+<text x="34.0" y="125" text-anchor="start">open</text>
+<text x="173.0" y="125" text-anchor="middle">+24 h</text>
+<text x="312.0" y="125" text-anchor="end">end, +48 h</text>
+<path class="ln" style="stroke:var(--accent)" d="M34.0,95.2L43.7,95.2L49.6,95.2L55.5,95.2L61.4,95.2L67.3,95.2L73.2,95.2L79.1,95.2L84.9,95.2L90.8,95.2L96.7,95.2L102.6,95.2L108.5,95.2L114.4,95.2L120.3,95.2L126.2,95.2L132.1,95.2L138.0,95.2L143.9,95.2L149.8,95.2L155.7,95.2L161.6,95.2L167.5,95.2L173.4,95.2L179.3,95.2L185.2,95.2L191.1,95.2L192.1,95.2"/>
+<g class="pt"><circle class="hit" cx="34.0" cy="95.2" r="8"/><title>2026-12-02 03:35 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="43.7" cy="95.2" r="8"/><title>2026-12-02 05:15 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="49.6" cy="95.2" r="8"/><title>2026-12-02 06:17 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="55.5" cy="95.2" r="8"/><title>2026-12-02 07:18 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="61.4" cy="95.2" r="8"/><title>2026-12-02 08:19 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="67.3" cy="95.2" r="8"/><title>2026-12-02 09:20 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="73.2" cy="95.2" r="8"/><title>2026-12-02 10:21 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="79.1" cy="95.2" r="8"/><title>2026-12-02 11:22 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="84.9" cy="95.2" r="8"/><title>2026-12-02 12:23 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="90.8" cy="95.2" r="8"/><title>2026-12-02 13:24 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="96.7" cy="95.2" r="8"/><title>2026-12-02 14:25 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="102.6" cy="95.2" r="8"/><title>2026-12-02 15:26 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="108.5" cy="95.2" r="8"/><title>2026-12-02 16:27 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="114.4" cy="95.2" r="8"/><title>2026-12-02 17:28 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="120.3" cy="95.2" r="8"/><title>2026-12-02 18:29 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="126.2" cy="95.2" r="8"/><title>2026-12-02 19:30 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="132.1" cy="95.2" r="8"/><title>2026-12-02 20:31 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="138.0" cy="95.2" r="8"/><title>2026-12-02 21:33 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="143.9" cy="95.2" r="8"/><title>2026-12-02 22:34 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="149.8" cy="95.2" r="8"/><title>2026-12-02 23:35 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="155.7" cy="95.2" r="8"/><title>2026-12-03 00:36 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="161.6" cy="95.2" r="8"/><title>2026-12-03 01:37 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="167.5" cy="95.2" r="8"/><title>2026-12-03 02:38 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="173.4" cy="95.2" r="8"/><title>2026-12-03 03:39 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="179.3" cy="95.2" r="8"/><title>2026-12-03 04:40 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="185.2" cy="95.2" r="8"/><title>2026-12-03 05:41 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="191.1" cy="95.2" r="8"/><title>2026-12-03 06:42 UTC: 15%</title></g>
+<g class="pt"><circle class="hit" cx="192.1" cy="95.2" r="8"/><title>2026-12-03 06:53 UTC: 15%</title></g>
+<circle class="dot" cx="192.1" cy="95.2" r="4" style="fill:var(--accent)"/>
+</svg><p class="vh">Market price of YES: the price of YES (the market&#39;s odds that Warren falls 90%) was 15% at 2026-12-03 06:53 UTC, from 28 readings since the open (lowest 15%, highest 15%). It opened at 14.8%.</p></figure></div>
+<div class="facts"><div><div class="k">Starting odds</div><div class="v">14.8% <small>(5%–27%)</small></div></div><div><div class="k">From</div><div class="v">3 of 25 tokens aged 1 to 24 hours fell</div></div><div><div class="k">Market odds now</div><div class="v"><span data-live="price">14.8%</span></div></div><div><div class="k">Token since the open</div><div class="v">−83% <small>at Dec 3 06:53</small></div></div><div><div class="k">Age at the open</div><div class="v">4.3 h <small>(1 to 24 hours)</small></div></div><div><div class="k">Window</div><div class="v">Dec 2 03:35 to Dec 4 03:35 UTC</div></div><div><div class="k">Liquidity</div><div class="v">100 mUSDC</div></div><div><div class="k">RugCheck at the open</div><div class="v">no risks listed</div></div></div>
 
-<p><small>Market <a href="https://explorer.solana.com/address/9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN?cluster=devnet">9dgQ…b8ZN</a> · opened in <a href="https://explorer.solana.com/tx/3hjnQZcRYXmgHHzkEu1pcPMx7iF4rQRJUfqij1vVLAXumVkgtW3VXRJh8RkciuN1588ikjNaAnJBcWHK2wxJrN5H?cluster=devnet">3hjn…rN5H</a></small></p>
-<div class="trade needs-js" aria-label="Trade this market"></div>
+<p><small>Token <a href="https://solscan.io/token/F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4">Warren</a> <code>F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4</code></small></p>
+<p><small>Market <a href="https://explorer.solana.com/address/9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN?cluster=devnet">9dgQ…b8ZN</a>, on chain as “Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?” · opened in <a href="https://explorer.solana.com/tx/3hjnQZcRYXmgHHzkEu1pcPMx7iF4rQRJUfqij1vVLAXumVkgtW3VXRJh8RkciuN1588ikjNaAnJBcWHK2wxJrN5H?cluster=devnet">3hjn…rN5H</a></small></p>
 <details><summary>Written on chain beside it</summary><div class="k">When it opened</div><pre>Rug Odds v1 open 48h. Token F48FcVZSX7yj17mN8ig4GQKY6gM4QK3gzRgxTrTegam4. YES if its price closes 90%+ below $0.11129 (pool HkPnLFyrPhFWyC1XTuaEEPMY7n4gDtu4zKDNsZc3Gjv7 4h close at the open, GeckoTerminal USD) within 48 hours; else NO. Start 14.81% = (3+1)/(25+2): 3 of 25 tokens aged 1 to 24 hours lost it (research researchbacktestrun12).</pre><small>The same words are in the transactions linked above; open one on the explorer to read them from devnet itself.</small></details>
 <details><summary>What research was asked, and its answer</summary><pre>{&quot;ask&quot;:&quot;research-answer/1&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;}</pre><pre>{&quot;answer&quot;:&quot;research-answer/1&quot;,&quot;from&quot;:&quot;research&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;,&quot;rule&quot;:&quot;Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).&quot;,&quot;tokens&quot;:56,&quot;lost_most&quot;:6,&quot;groups&quot;:{&quot;under-1h&quot;:{&quot;label&quot;:&quot;under 1 hour&quot;,&quot;tokens&quot;:19,&quot;lost_most&quot;:3},&quot;1-24h&quot;:{&quot;label&quot;:&quot;1 to 24 hours&quot;,&quot;tokens&quot;:25,&quot;lost_most&quot;:3},&quot;1d-plus&quot;:{&quot;label&quot;:&quot;1 day or more&quot;,&quot;tokens&quot;:12,&quot;lost_most&quot;:0}},&quot;measured&quot;:{&quot;from&quot;:&quot;2026-12-02&quot;,&quot;to&quot;:&quot;2026-12-02&quot;},&quot;based_on&quot;:[{&quot;source&quot;:&quot;research backtest run 12&quot;,&quot;tokens&quot;:56}],&quot;page&quot;:&quot;http://127.0.0.1:8790/rug#backtest&quot;}</pre><small>asked 2026-12-02 03:35 UTC</small></details>
-</article>
-<h2 id="how">How each market works</h2>
-<div class="how">
-<div><span class="step">1 · READ</span><b>The token, right now</b>Its age since its first trade, its pool's price, its liquidity, and what RugCheck lists, from GeckoTerminal, Jupiter and RugCheck.</div>
-<div><span class="step">2 · PRICE</span><b>Odds from what happened before</b>Of tokens the same age that research followed, how many fell 90%? The market opens there, with the range those counts allow.</div>
-<div><span class="step">3 · TRADE</span><b>An open market on devnet</b>A pm-AMM market whose price moves as people buy YES or NO, and whose liquidity thins as the end nears. Anyone can take a side with its address alone.</div>
-<div><span class="step">4 · SETTLE</span><b>By the rule in its name</b>When the window ends, the same price data decides YES or NO. The rule, the price it measures from and the evidence's fingerprint are written on chain beside the market. What can't be read stays open.</div>
-</div><h2 id="basis">Where the starting odds come from</h2>
-<p>Research follows young tokens and counts how many fell. Rug Odds asks it one question per window ("of tokens this age, how many fell?") and opens at the middle of what those counts allow, (fell + 1) / (counted + 2), kept between 5% and 95%. Each bar shows the 90% range of that estimate, with the starting odds marked: small groups give wide ranges.</p>
+</details>
+</article></div>
+</section>
+<section class="sec" id="how"><div class="sechead"><h2>How it works</h2></div><div class="how">
+<div><span class="n">1</span><b>Odds start from history</b><p>Of 25 tokens aged 1 to 24 hours that research followed, 3 crashed 90% within 48 hours. So BUFFETTCOIN's market opened at 15%.</p></div>
+<div><span class="n">2</span><b>Trades move the price</b><p>Buying YES pushes the odds up and buying NO pushes them down, so the price is what traders think right now.</p></div>
+<div><span class="n">3</span><b>Public data settles it</b><p>If any 4-hour candle closes 90% below the price at the open, YES wins, even if it bounces back. Otherwise NO. The rule is written on Solana with each market.</p></div>
+</div></section>
+<section class="sec" id="proof"><div class="sechead"><h2>Check it yourself</h2><span class="meta">Every number on this page has its source one tap away</span></div>
+<div class="proof"><details id="basis"><summary><span class="lab">Starting odds</span><span class="val">From what 56 young tokens (48-hour window) actually did</span><span class="tag ok">Measured</span></summary><div class="body"><p>Research follows young tokens and counts how many fell. Rug Odds asks it one question per window ("of tokens this age, how many fell?") and opens at the middle of what those counts allow, (fell + 1) / (counted + 2), kept between 5% and 95%. Each bar shows the 90% range of that estimate, with the starting odds marked: small groups give wide ranges.</p>
 <h3>48-hour markets <small>· research's answer of 2026-12-02 03:38 UTC</small></h3>
 <div class="scroll"><table class="basis"><tr><th>Age at the open</th><th>Fell</th><th>Starting odds</th></tr>
 <tr><td><span class="swatch" style="background:var(--s1)"></span>under 1 hour</td><td>3 of 19<br><small>16%</small></td><td><b>19.0%</b><div class="range" title="7.1% to 34.4%"><span class="r" style="left:7.1%;width:27.2%;background:var(--s1)"></span><span class="m" style="left:19.0%;background:var(--s1)"></span></div><small>7% to 34%</small></td></tr><tr><td><span class="swatch" style="background:var(--s2)"></span>1 to 24 hours</td><td>3 of 25<br><small>12%</small></td><td><b>14.8%</b><div class="range" title="5.4% to 27.2%"><span class="r" style="left:5.4%;width:21.8%;background:var(--s2)"></span><span class="m" style="left:14.8%;background:var(--s2)"></span></div><small>5% to 27%</small></td></tr><tr><td><span class="swatch" style="background:var(--s3)"></span>1 day or more</td><td>0 of 12<br><small>0%</small></td><td><b>7.1%</b><div class="range" title="0.4% to 20.6%"><span class="r" style="left:0.4%;width:20.2%;background:var(--s3)"></span><span class="m" style="left:7.1%;background:var(--s3)"></span></div><small>0% to 21%</small></td></tr>
 </table></div>
 <p>Checked on those same 56 tokens, each scored with odds made from the others only (leave one out): age groups score <b>0.103</b>, one overall rate scores 0.099, a coin flip 0.250. Age groups don't beat one overall rate on these tokens yet.</p>
 <p class="muted">Research's rule: Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).</p>
-<details><summary>The exact question and answer</summary><pre>{&quot;ask&quot;:&quot;research-answer/1&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;}</pre><pre>{&quot;answer&quot;:&quot;research-answer/1&quot;,&quot;from&quot;:&quot;research&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;,&quot;rule&quot;:&quot;Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).&quot;,&quot;tokens&quot;:56,&quot;lost_most&quot;:6,&quot;groups&quot;:{&quot;under-1h&quot;:{&quot;label&quot;:&quot;under 1 hour&quot;,&quot;tokens&quot;:19,&quot;lost_most&quot;:3},&quot;1-24h&quot;:{&quot;label&quot;:&quot;1 to 24 hours&quot;,&quot;tokens&quot;:25,&quot;lost_most&quot;:3},&quot;1d-plus&quot;:{&quot;label&quot;:&quot;1 day or more&quot;,&quot;tokens&quot;:12,&quot;lost_most&quot;:0}},&quot;measured&quot;:{&quot;from&quot;:&quot;2026-12-02&quot;,&quot;to&quot;:&quot;2026-12-02&quot;},&quot;based_on&quot;:[{&quot;source&quot;:&quot;research backtest run 12&quot;,&quot;tokens&quot;:56}],&quot;page&quot;:&quot;http://127.0.0.1:8790/rug#backtest&quot;}</pre></details><h2 id="score">Is it any good?</h2><p>Each settled market scores its starting odds against what happened (the Brier score: 0 is perfect, 0.25 is a coin flip). None has settled yet; the first 48-hour markets settle two days after they open. Until then, the best evidence is research's own check of the same method on tokens it already followed, above.</p>
-<h2 id="rules">How a market settles</h2>
-<p><b>24-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 24 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>48-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 48 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>7-day market.</b> YES if, 7 days after the open, RugCheck marks it rugged, or its price or liquidity on Jupiter is 10% or less of what it was at the open (no longer listed counts as liquidity gone). Otherwise NO.</p>
-<p class="muted">Price at the open: for the 24-hour and 48-hour markets, the token's pool price on GeckoTerminal at the moment the market opened (the 4-hour candle in force); for 7-day markets, Jupiter's price and liquidity then. If the pool stops trading because the token moved pools, its busiest new pool is joined on from when it opened. A market settles only after its window has ended and its last candle has closed; an outcome that can't be read is never guessed, and the market stays open with the reason shown.</p>
-<h2 id="built">How it's built</h2>
-<p>Markets run on PREDICT's pm-AMM program (<a href="https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">GV1F…N16y</a>, Paradigm's pm-AMM: price = Φ((y − x) / L₀√(T − t))). Rug Odds writes its own Solana transactions with Node alone: every address, instruction and signature was checked byte for byte against @solana/web3.js and @solana/spl-token, and every instruction against the program's published interface. Each one is run first as a dry run on the chain.</p>
+<details><summary>The exact question and answer</summary><pre>{&quot;ask&quot;:&quot;research-answer/1&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;}</pre><pre>{&quot;answer&quot;:&quot;research-answer/1&quot;,&quot;from&quot;:&quot;research&quot;,&quot;want&quot;:&quot;base_rates&quot;,&quot;by&quot;:&quot;age_band&quot;,&quot;horizon&quot;:&quot;48h&quot;,&quot;rule&quot;:&quot;Closed 90% or more below the price at the check within 48 hours of it (4-hour candles from GeckoTerminal).&quot;,&quot;tokens&quot;:56,&quot;lost_most&quot;:6,&quot;groups&quot;:{&quot;under-1h&quot;:{&quot;label&quot;:&quot;under 1 hour&quot;,&quot;tokens&quot;:19,&quot;lost_most&quot;:3},&quot;1-24h&quot;:{&quot;label&quot;:&quot;1 to 24 hours&quot;,&quot;tokens&quot;:25,&quot;lost_most&quot;:3},&quot;1d-plus&quot;:{&quot;label&quot;:&quot;1 day or more&quot;,&quot;tokens&quot;:12,&quot;lost_most&quot;:0}},&quot;measured&quot;:{&quot;from&quot;:&quot;2026-12-02&quot;,&quot;to&quot;:&quot;2026-12-02&quot;},&quot;based_on&quot;:[{&quot;source&quot;:&quot;research backtest run 12&quot;,&quot;tokens&quot;:56}],&quot;page&quot;:&quot;http://127.0.0.1:8790/rug#backtest&quot;}</pre></details></div></details><details id="rules"><summary><span class="lab">How it settles</span><span class="val">One public rule per market, written on Solana when it opens</span><span class="tag ok">On chain</span></summary><div class="body"><p><b>24-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 24 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>48-hour market.</b> YES if the token&#39;s price closes 90% or more below its price at the open within 48 hours (GeckoTerminal 4-hour candles of its pool). Otherwise NO.</p><p><b>7-day market.</b> YES if, 7 days after the open, RugCheck marks it rugged, or its price or liquidity on Jupiter is 10% or less of what it was at the open (no longer listed counts as liquidity gone). Otherwise NO.</p>
+<p>“Within” means at any point: for the 24-hour and 48-hour markets, one 4-hour candle that closes at 10% or less of the price at the open decides YES, even if the price comes back afterwards, and the market shows it as decided as soon as that candle has closed. A candle still running doesn't count yet, since its price can come back before it closes. On chain, pm-AMM lets a market settle only after its window ends, so a decided market stays open to trades until then.</p>
+<p>Price at the open: for the 24-hour and 48-hour markets, the token's pool price on GeckoTerminal at the moment the market opened (the 4-hour candle in force); for 7-day markets, Jupiter's price and liquidity then. If the pool stops trading because the token moved pools, its busiest new pool is joined on from when it opened. A market settles only after its window has ended and its last candle has closed; an outcome that can't be read is never guessed, and the market stays open with the reason shown.</p></div></details><details id="score"><summary><span class="lab">Track record</span><span class="val">No market has settled yet</span><span class="tag none">Not yet</span></summary><div class="body"><p>Each settled market scores its starting odds against what happened (the Brier score: 0 is perfect, 0.25 is a coin flip). None has settled yet; the first 48-hour markets settle two days after they open. Until then, the best evidence is research's own check of the same method on tokens it already followed, under Starting odds.</p></div></details><details id="built"><summary><span class="lab">How it&#39;s built</span><span class="val">Devnet only · your own wallet signs every trade</span><span class="tag info">Devnet</span></summary><div class="body"><p>Markets run on PREDICT's pm-AMM program (<a href="https://explorer.solana.com/address/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet">GV1F…N16y</a>, Paradigm's pm-AMM: price = Φ((y − x) / L₀√(T − t))). Rug Odds writes its own Solana transactions with Node alone: every address, instruction and signature was checked byte for byte against @solana/web3.js and @solana/spl-token, and every instruction against the program's published interface. Each one is run first as a dry run on the chain.</p>
 <p>Every market carries its own receipt on chain. The transaction that opens it also writes, through Solana's Memo program, the token, the rule, the price it measures from and the counts behind its starting odds; the one that settles it writes what the rule found and the sha256 of the full evidence kept here. Open any of those transactions on the explorer to read the words from devnet itself, so nobody has to take this page's word for any market on it.</p>
 <p>Starting odds are a pull from the separate research project (one small question, one JSON line back, kept word for word beside the market). Rug Odds works without it, and says so on the market when it had to.</p>
-<p>This board is a copy that the phone running the markets publishes. The odds marked live are read from devnet by your browser. Trading here runs the very code the phone trades with: the same checks, a dry run on the chain first, and a price limit 1% under the quote, so if the price moves first, nothing trades. Your wallet shows each transaction before you approve it, and this page checks what your wallet signed against what it built before sending it to devnet. It talks only to Solana devnet and PREDICT's devnet faucet, and holds no key. If the signal drops mid-trade, it looks the trade up on devnet before the next one, so nothing happens twice.</p>
+<p>This board is a copy that the phone running the markets publishes after each hourly pass. The odds marked live are read from devnet by your browser. Trading here runs the very code the phone trades with: the same checks, a dry run on the chain first, and a price limit 1% under the quote, so if the price moves first, nothing trades. Your wallet shows each transaction before you approve it, and this page checks what your wallet signed against what it built before sending it to devnet. It talks only to Solana devnet and PREDICT's devnet faucet, and holds no key. If the signal drops mid-trade, it looks the trade up on devnet before the next one, so nothing happens twice.</p></div></details></div></section>
 
-<footer>Rug Odds · devnet only: nothing here has value or is advice · published from the phone 2026-12-03 05:56 UTC; live odds from devnet</footer>
-</main><script type="application/json" id="rug-odds-data">{"made_at":"2026-12-03T05:56:29.630Z","program":"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y","markets":[{"address":"6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw","title":"Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355512,"start_p":0.14814814814814814},{"address":"C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC","title":"Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?","status":"open","rule":"path","k":1.0000001085189392,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355397,"start_p":0.14814814814814814},{"address":"9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN","title":"Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355333,"start_p":0.14814814814814814}]}</script><script type="module" src="app/board.mjs"></script></body></html>
+<footer>Rug Odds · devnet play money only: nothing here has value or is advice · published from the phone that runs the markets, <span data-made="2026-12-03T06:54:38.287Z" title="2026-12-03 06:54 UTC">updated 2026-12-03 06:54 UTC</span>; odds marked live are read from devnet by your browser</footer>
+</main><script type="application/json" id="rug-odds-data">{"made_at":"2026-12-03T06:54:38.287Z","program":"GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y","markets":[{"address":"6KpEJFndqUQ2a3DRp49AkStWFjTHPSFqF32yDZbNSHdw","title":"Rug Odds 48h: BUFFETTCOI 90% down by Dec 4 03:38Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355512,"start_p":0.14814814814814814,"price":0.0029324241872403234,"decided":null},{"address":"C8v4zT67k63opxfVG59dV8NrKxYapTvHhUa39A9VDPwC","title":"Rug Odds 48h: CAN 90% down by Dec 4 03:36Z?","status":"open","rule":"path","k":1.0000001085189392,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355397,"start_p":0.14814814814814814,"price":0.9549502597972415,"decided":"yes"},{"address":"9dgQ6rQzDptHrTzitsic6eBjC3xhvQStFh6vXPu4b8ZN","title":"Rug Odds 48h: Warren 90% down by Dec 4 03:35Z?","status":"open","rule":"path","k":1.000000108518939,"collateral_mint":"3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ","end_ts":1796355333,"start_p":0.14814814814814814,"price":0.1481000262068875,"decided":null}]}</script><script type="module" src="app/board.mjs"></script></body></html>
